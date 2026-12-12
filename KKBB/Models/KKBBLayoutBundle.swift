@@ -9,6 +9,9 @@ public struct KKBBLayoutBundle: Codable {
     public var computerKeyboardKeys: [String: DrumPadConfig]?
     public var computerKeyboardType: ComputerKeyboardType?
     public var computerKeyboardLayer: ComputerKeyboardLayer?
+    public var chromaticSystem: ChromaticSystem?
+    public var chromaticTranspose: Int?
+    public var chromaticPosition: Int?
 
     public init(
         version: Int = 1,
@@ -18,7 +21,10 @@ public struct KKBBLayoutBundle: Codable {
         drumPads: [String: DrumPadConfig]? = nil,
         computerKeyboardKeys: [String: DrumPadConfig]? = nil,
         computerKeyboardType: ComputerKeyboardType? = nil,
-        computerKeyboardLayer: ComputerKeyboardLayer? = nil
+        computerKeyboardLayer: ComputerKeyboardLayer? = nil,
+        chromaticSystem: ChromaticSystem? = nil,
+        chromaticTranspose: Int? = nil,
+        chromaticPosition: Int? = nil
     ) {
         self.version = version
         self.name = name
@@ -28,6 +34,9 @@ public struct KKBBLayoutBundle: Codable {
         self.computerKeyboardKeys = computerKeyboardKeys
         self.computerKeyboardType = computerKeyboardType
         self.computerKeyboardLayer = computerKeyboardLayer
+        self.chromaticSystem = chromaticSystem
+        self.chromaticTranspose = chromaticTranspose
+        self.chromaticPosition = chromaticPosition
     }
 
     public static func decode(from data: Data) throws -> KKBBLayoutBundle {

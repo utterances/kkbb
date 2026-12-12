@@ -135,6 +135,49 @@ struct TopBarView: View {
                     }
                 }
 
+                if appState.mode == .chromatic {
+                    Picker("System", selection: $appState.chromaticSystem) {
+                        ForEach(ChromaticSystem.allCases) { system in
+                            Text(system.rawValue).tag(system)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 105)
+
+                    HStack(spacing: 3) {
+                        Text("Transpose")
+                        Button("−") {
+                            appState.chromaticTranspose -= 1
+                        }
+                        .disabled(appState.chromaticTranspose <= ChromaticKeyboard.transposeRange.lowerBound)
+                        Text("\(appState.chromaticTranspose)")
+                            .monospacedDigit()
+                            .frame(minWidth: 18)
+                        Button("+") {
+                            appState.chromaticTranspose += 1
+                        }
+                        .disabled(appState.chromaticTranspose >= ChromaticKeyboard.transposeRange.upperBound)
+                    }
+                    .help("Transpose by semitone (Option-Up/Down)")
+
+                    HStack(spacing: 3) {
+                        Text("C4 position")
+                        Button("‹") {
+                            appState.chromaticPosition -= 1
+                        }
+                        .disabled(appState.chromaticPosition <= ChromaticKeyboard.positionRange.lowerBound)
+                        Text("\(appState.chromaticPosition)")
+                            .monospacedDigit()
+                            .frame(minWidth: 16)
+                        Button("›") {
+                            appState.chromaticPosition += 1
+                        }
+                        .disabled(appState.chromaticPosition >= ChromaticKeyboard.positionRange.upperBound)
+                    }
+                    .help("Shift the layout left or right by one key")
+                    .font(.system(size: 10))
+                }
+
                 Spacer(minLength: 8)
             }
         }

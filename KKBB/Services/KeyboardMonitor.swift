@@ -8,11 +8,33 @@ public final class KeyboardMonitor {
     private var localMonitor: Any?
     private var hotKeyModeToken: UnsafeMutableRawPointer?
     private var pressedKeyToNotes: [UInt16: [UInt8]] = [:]
-    private var pressedKeyToCC: [UInt16: CCKeyBinding] = [:]
+    private struct ActiveKeyboardCC {
+        let binding: CCKeyBinding
+        let channel: Int
+        let destinationUID: Int32?
+    }
+
+    private var pressedKeyToCC: [UInt16: ActiveKeyboardCC] = [:]
     private var activeCCToggleStates: [UUID: Bool] = [:]
     public var keyCaptureHandler: ((NSEvent) -> Bool)?
     private weak var appState: AppState?
     private let pipeline = MIDIPipeline.shared
+
+    private struct ChromaticTrigger {
+        let token: UUID
+        let root: UInt8
+        let notes: [UInt8]
+        let channel: Int
+        let destinationUID: Int32?
+        let oneShot: Bool
+    }
+
+    private enum ChromaticInput: Hashable {
+        case keyboard(UInt16)
+        case mouse(UInt16)
+    }
+
+    private var chromaticTriggers: [ChromaticInput: ChromaticTrigger] = [:]
 
     private init() {}
 
@@ -87,6 +109,17 @@ public final class KeyboardMonitor {
             return false
         }
 
+        let chromaticInput = ChromaticInput.keyboard(event.keyCode)
+        if event.type == .keyUp, chromaticTriggers[chromaticInput] != nil {
+            releaseChromaticInput(chromaticInput)
+            return true
+        }
+        if event.type == .keyUp, let cc = pressedKeyToCC.removeValue(forKey: event.keyCode) {
+            pipeline.sendCC(controller: cc.binding.controller, value: 0,
+                            channel: cc.channel, destinationUID: cc.destinationUID)
+            return true
+        }
+
         // 2. Interactive Key Recording (Modal Sheet)
         if let capture = keyCaptureHandler {
             return capture(event)
@@ -134,10 +167,26 @@ public final class KeyboardMonitor {
                 return true
             }
 
+            if appState.mode == .chromatic {
+                if event.modifierFlags.contains(.command) {
+                    return false
+                }
+                if ChromaticKeyboard.key(for: event.keyCode) != nil {
+                    if !event.isARepeat {
+                        pressChromaticInput(.keyboard(event.keyCode), keyCode: event.keyCode)
+                    }
+                    return true
+                }
+            }
+
             // Check for Arrow keys (Octave: Up/Down, Velocity: Left/Right)
             switch event.keyCode {
             case 126: // Up Arrow -> Octave +1
                 DispatchQueue.main.async {
+                    if appState.mode == .chromatic && event.modifierFlags.contains(.option) {
+                        appState.chromaticTranspose = Swift.min(ChromaticKeyboard.transposeRange.upperBound, appState.chromaticTranspose + 1)
+                        return
+                    }
                     if appState.octave < 6 {
                         appState.octave += 1
                     }
@@ -145,6 +194,10 @@ public final class KeyboardMonitor {
                 return true
             case 125: // Down Arrow -> Octave -1
                 DispatchQueue.main.async {
+                    if appState.mode == .chromatic && event.modifierFlags.contains(.option) {
+                        appState.chromaticTranspose = Swift.max(ChromaticKeyboard.transposeRange.lowerBound, appState.chromaticTranspose - 1)
+                        return
+                    }
                     if appState.octave > 0 {
                         appState.octave -= 1
                     }
@@ -273,7 +326,7 @@ public final class KeyboardMonitor {
 
                 switch ccBinding.mode {
                 case .momentary:
-                    pressedKeyToCC[event.keyCode] = ccBinding
+                    pressedKeyToCC[event.keyCode] = ActiveKeyboardCC(binding: ccBinding, channel: channel, destinationUID: destUID)
                     pipeline.sendCC(controller: ccBinding.controller, value: ccBinding.value, channel: channel, destinationUID: destUID)
                 case .trigger:
                     pipeline.sendCC(controller: ccBinding.controller, value: ccBinding.value, channel: channel, destinationUID: destUID)
@@ -367,16 +420,6 @@ public final class KeyboardMonitor {
                 }
             }
 
-            // Check if this key was triggering a momentary CC
-            if let ccBinding = pressedKeyToCC.removeValue(forKey: event.keyCode) {
-                if ccBinding.mode == .momentary {
-                    let channel = appState.channel
-                    let destUID = appState.selectedDestinationUID
-                    pipeline.sendCC(controller: ccBinding.controller, value: 0, channel: channel, destinationUID: destUID)
-                    return true
-                }
-            }
-
             // Check if this key was playing notes
             guard let notes = pressedKeyToNotes.removeValue(forKey: event.keyCode) else {
                 return false
@@ -407,12 +450,17 @@ public final class KeyboardMonitor {
 
     public func allNotesOff() {
         guard let appState = appState else { return }
+        releaseChromaticNotes()
         for notes in pressedKeyToNotes.values {
             for note in notes {
                 pipeline.sendNoteOff(note: note, channel: appState.channel, destinationUID: appState.selectedDestinationUID)
             }
         }
         pressedKeyToNotes.removeAll()
+        for cc in pressedKeyToCC.values {
+            pipeline.sendCC(controller: cc.binding.controller, value: 0,
+                            channel: cc.channel, destinationUID: cc.destinationUID)
+        }
         pressedKeyToCC.removeAll()
         activeCCToggleStates.removeAll()
         pipeline.allNotesOff(channel: appState.channel, destinationUID: appState.selectedDestinationUID)
@@ -422,6 +470,72 @@ public final class KeyboardMonitor {
             appState.activeDrumPadKeys.removeAll()
             appState.activeComputerKeys.removeAll()
             appState.activeComputerCCToggles.removeAll()
+        }
+    }
+
+    public func pressChromaticKey(_ keyCode: UInt16) {
+        pressChromaticInput(.mouse(keyCode), keyCode: keyCode)
+    }
+
+    public func releaseChromaticKey(_ keyCode: UInt16) {
+        releaseChromaticInput(.mouse(keyCode))
+    }
+
+    private func pressChromaticInput(_ input: ChromaticInput, keyCode: UInt16) {
+        guard let appState, appState.mode == .chromatic,
+              chromaticTriggers[input] == nil,
+              let key = ChromaticKeyboard.key(for: keyCode),
+              let root = ChromaticKeyboard.note(for: key, system: appState.chromaticSystem,
+                                                 octave: appState.octave,
+                                                 transpose: appState.chromaticTranspose,
+                                                 position: appState.chromaticPosition) else { return }
+
+        let trigger = ChromaticTrigger(token: UUID(), root: root, notes: appState.notesForRoot(root),
+                                       channel: appState.channel, destinationUID: appState.selectedDestinationUID,
+                                       oneShot: appState.isOneShotMode)
+        for note in trigger.notes {
+            let alreadyPlaying = chromaticTriggers.values.contains {
+                $0.channel == trigger.channel && $0.destinationUID == trigger.destinationUID && $0.notes.contains(note)
+            }
+            if !alreadyPlaying {
+                pipeline.sendNoteOn(note: note, velocity: UInt8(appState.velocity),
+                                    channel: trigger.channel, destinationUID: trigger.destinationUID)
+            }
+            appState.activeNotes.insert(note)
+        }
+        chromaticTriggers[input] = trigger
+        appState.pressedRootNotes.insert(root)
+
+        if trigger.oneShot {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                guard let self, self.chromaticTriggers[input]?.token == trigger.token else { return }
+                self.releaseChromaticInput(input, force: true)
+            }
+        }
+    }
+
+    private func releaseChromaticInput(_ input: ChromaticInput, force: Bool = false) {
+        guard let trigger = chromaticTriggers[input], force || !trigger.oneShot else { return }
+        chromaticTriggers.removeValue(forKey: input)
+        for note in trigger.notes {
+            let stillPlayingOnRoute = chromaticTriggers.values.contains {
+                $0.channel == trigger.channel && $0.destinationUID == trigger.destinationUID && $0.notes.contains(note)
+            }
+            if !stillPlayingOnRoute {
+                pipeline.sendNoteOff(note: note, channel: trigger.channel, destinationUID: trigger.destinationUID)
+            }
+            if !chromaticTriggers.values.contains(where: { $0.notes.contains(note) }) {
+                appState?.activeNotes.remove(note)
+            }
+        }
+        if !chromaticTriggers.values.contains(where: { $0.root == trigger.root }) {
+            appState?.pressedRootNotes.remove(trigger.root)
+        }
+    }
+
+    public func releaseChromaticNotes() {
+        for input in Array(chromaticTriggers.keys) {
+            releaseChromaticInput(input, force: true)
         }
     }
 
@@ -445,7 +559,7 @@ public final class KeyboardMonitor {
                 let finalNote = Int(baseNote) + semitone
                 return (0...127).contains(finalNote) ? UInt8(finalNote) : nil
             }
-        case .drumGrid, .computerKeyboard:
+        case .drumGrid, .computerKeyboard, .chromatic:
             return nil
         }
         return nil

@@ -12,9 +12,10 @@ A powerful, native macOS Virtual MIDI Keyboard and Performance Pad Controller th
 * **Instant CoreMIDI Virtual Source**: Publishes **"KKBB Virtual Output"** automatically. DAWs (Ableton Live, Logic Pro, Reaper, Bitwig Studio, FL Studio, GarageBand, etc.) detect it immediately without configuring IAC drivers.
 * **Hardware MIDI Routing**: Direct output selection for external hardware synths, USB-MIDI interfaces, and software endpoints.
 * **Polyphonic with OS Repeat Suppression**: Play chords fluidly while suppressing macOS key auto-repeat to avoid duplicate Note-On triggers.
-* **Four Performance Modes**:
+* **Five Performance Modes**:
   * **1-Octave Piano Mode**: Fast, compact single-octave layout (C to C).
   * **2-Octave Piano Mode**: Two full octaves plus top C with natural dual-row physical key ergonomics.
+  * **Chromatic Accordion Mode**: Four rows of chromatic buttons in C or B system, with adjustable register, transpose, and middle-C position.
   * **4x4 Pad Grid Mode**: MPC-style performance pad layout with 7 independent banks (112 total pads) and cross-bank triggering.
   * **Computer Keyboard Mode**: Interactive visual computer keyboard (**MacBook 75%** & **Full 101-Key** layouts) with fully assignable notes, chords, commands, and CC triggers.
 * **Expressive Chord Engine**:
@@ -127,6 +128,13 @@ A powerful, native macOS Virtual MIDI Keyboard and Performance Pad Controller th
   * Unassigned configurable keys glow with an accent blue border stroke and no MIDI output, giving instant visual feedback for international keyboard layouts.
 * **Right-Click Assignment**: Right-click any configurable key to assign Root Note & Octave, Voicing (14 chords, 20 Bitwig scales), MIDI Real-Time/MMC commands, MIDI CC triggers, or **MIDI Channel & Output Destination Overrides** for the active layer, with a "Copy from Base Layer" option. Displays subtle channel badges (`C10`) directly on keycaps.
 
+### Chromatic Accordion Mode
+* **Four keyboard rows**: The number row (`1` through `=`), QWERTY row (`Q` through `\`), home row (`A` through `'`), and bottom row (`Z` through `/`) play chromatic accordion buttons. Keys are identified by their physical positions; the displayed labels follow an ANSI keyboard.
+* **C and B systems**: Choose the system in the top bar. Notes rise by three semitones from left to right. From the top row down, C system uses C, C♯, D, C rows; B system uses D, C♯, C, D rows. The fourth row repeats the first.
+* **On-screen keyboard**: Natural notes have light keycaps and sharps have dark keycaps. Each key shows its computer key and sounding note; middle C (`C4`, MIDI 60) has an accent outline. Click and hold a key to play it.
+* **Shift the layout**: Use the octave bar or Up/Down for octave shifts, and the Transpose buttons or Option-Up/Down for semitone shifts (−12 to +12). The **C4 position** arrows move the layout left or right by one key column (−5 to +5); each column is three semitones. At the default register and zero transpose, `6` is C4 in C system and `H` is C4 in B system. Changing register or transpose can move C4 out of view. System, transpose, and position are saved with layouts.
+* **Performance**: Chord pads, velocity, sustain, one-shot mode, MIDI routing, and Panic work as in the piano modes. Changing the system, register, transpose, or position releases held accordion notes.
+
 ### 4. Live MIDI Event Monitor & Status Strip
 * **Hardware Activity LEDs**: 4 color-coded real-time indicators with momentary glow pulses for physical monitoring:
   * 🟢 **NOTE ON**: Emerald Green (`#34D399`)
@@ -187,12 +195,14 @@ Positioned directly below the piano roll, these 12 pads provide instant chord ha
 | **Velocity +10** | `Shift` + `→` | Increases fixed keyboard velocity by 10 |
 | **Sustain Pedal** | `Space` *(piano modes)* | CC #64 Sustain momentary trigger (unless Space is assigned to a pad) |
 | **Chord Pads 1–12** | `F1`–`F12` | Toggle Chord Voicing / Scale Pads 1–12 |
-| **New Layout** | `⌘` + `N` | Clears all custom pad and keyboard key assignments |
+| **New Layout** | `⌘` + `N` | Clears custom pad and keyboard key assignments and resets chromatic accordion settings |
 | **Open Layout…** | `⌘` + `O` | Opens `.kkbb` or `.json` file picker |
 | **Save Layout** | `⌘` + `S` | Saves layout in place (prompts Save As if new) |
 | **Save Layout As…** | `⇧` + `⌘` + `S` | Saves layout to a new `.kkbb` file |
 | **Settings** | `⌘` + `,` | Opens Settings & Profiles modal |
 | **Panic** | `⌘` + `.` | All Notes Off & Sound Reset |
+
+In Chromatic Accordion mode, `/` is a playable key instead of an octave shortcut; use the arrow keys or octave bar to change octaves.
 
 ---
 

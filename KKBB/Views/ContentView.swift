@@ -66,7 +66,7 @@ struct ContentView: View {
             let monitorHeight: CGFloat = appState.isMIDIMonitorExpanded ? 109 : 25
             return baseCompactHeight + monitorHeight
         case .full:
-            let baseFullHeight: CGFloat = (appState.mode == .drumGrid || appState.mode == .computerKeyboard) ? 406 : 346
+            let baseFullHeight: CGFloat = (appState.mode == .drumGrid || appState.mode == .computerKeyboard || appState.mode == .chromatic) ? 406 : 346
             let monitorHeight: CGFloat = appState.isMIDIMonitorExpanded ? 109 : 25
             return baseFullHeight + monitorHeight
         }
@@ -101,6 +101,11 @@ struct ContentView: View {
                     } else if appState.mode == .computerKeyboard {
                         ComputerKeyboardView(appState: appState)
                             .frame(minHeight: 180, maxHeight: .infinity)
+                    } else if appState.mode == .chromatic {
+                        ChromaticKeyboardView(appState: appState)
+                            .frame(minHeight: 150, maxHeight: .infinity)
+                        darkHDivider
+                        ChordPadsStripView(appState: appState)
                     } else {
                         PianoRollView(appState: appState)
                             .frame(minHeight: 120, maxHeight: .infinity)

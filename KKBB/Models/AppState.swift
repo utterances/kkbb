@@ -57,7 +57,37 @@ public final class AppState {
 
     public var octave: Int {
         didSet {
+            if mode == .chromatic && octave != oldValue {
+                KeyboardMonitor.shared.releaseChromaticNotes()
+            }
             defaults.set(octave, forKey: "kkbb.octave")
+        }
+    }
+
+    public var chromaticSystem: ChromaticSystem = .c {
+        didSet {
+            if chromaticSystem != oldValue {
+                KeyboardMonitor.shared.releaseChromaticNotes()
+                defaults.set(chromaticSystem.rawValue, forKey: "kkbb.chromaticSystem")
+            }
+        }
+    }
+
+    public var chromaticTranspose: Int = 0 {
+        didSet {
+            if chromaticTranspose != oldValue {
+                KeyboardMonitor.shared.releaseChromaticNotes()
+                defaults.set(chromaticTranspose, forKey: "kkbb.chromaticTranspose")
+            }
+        }
+    }
+
+    public var chromaticPosition: Int = 0 {
+        didSet {
+            if chromaticPosition != oldValue {
+                KeyboardMonitor.shared.releaseChromaticNotes()
+                defaults.set(chromaticPosition, forKey: "kkbb.chromaticPosition")
+            }
         }
     }
 
@@ -284,7 +314,10 @@ public final class AppState {
             drumPads: activeProfile.drumPads,
             computerKeyboardKeys: activeProfile.computerKeyboardKeys,
             computerKeyboardType: computerKeyboardType,
-            computerKeyboardLayer: computerKeyboardLayer
+            computerKeyboardLayer: computerKeyboardLayer,
+            chromaticSystem: chromaticSystem,
+            chromaticTranspose: chromaticTranspose,
+            chromaticPosition: chromaticPosition
         )
         let data = try layout.encode()
         try data.write(to: url, options: .atomic)
@@ -294,6 +327,15 @@ public final class AppState {
     public func loadLayout(from url: URL) throws {
         let data = try Data(contentsOf: url)
         let layout = try KKBBLayoutBundle.decode(from: data)
+        if let transpose = layout.chromaticTranspose, !ChromaticKeyboard.transposeRange.contains(transpose) {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        if let position = layout.chromaticPosition, !ChromaticKeyboard.positionRange.contains(position) {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        chromaticSystem = layout.chromaticSystem ?? .c
+        chromaticTranspose = layout.chromaticTranspose ?? 0
+        chromaticPosition = layout.chromaticPosition ?? 0
         if let pads = layout.drumPads {
             activeDrumPadCCToggles.removeAll()
             activeDrumPadKeys.removeAll()
@@ -323,6 +365,9 @@ public final class AppState {
     }
 
     public func clearAllLayout() {
+        chromaticSystem = .c
+        chromaticTranspose = 0
+        chromaticPosition = 0
         activeDrumPadCCToggles.removeAll()
         activeDrumPadKeys.removeAll()
         activeDrumPadNotes.removeAll()
@@ -625,6 +670,18 @@ public final class AppState {
     }
 
     public init() {
+        if let savedSystem = defaults.string(forKey: "kkbb.chromaticSystem"),
+           let system = ChromaticSystem(rawValue: savedSystem) {
+            self.chromaticSystem = system
+        }
+        let savedTranspose = defaults.integer(forKey: "kkbb.chromaticTranspose")
+        if ChromaticKeyboard.transposeRange.contains(savedTranspose) {
+            self.chromaticTranspose = savedTranspose
+        }
+        let savedPosition = defaults.integer(forKey: "kkbb.chromaticPosition")
+        if ChromaticKeyboard.positionRange.contains(savedPosition) {
+            self.chromaticPosition = savedPosition
+        }
         if let savedMode = defaults.string(forKey: "kkbb.mode"),
            let parsedMode = KeyboardMode(rawValue: savedMode) {
             self.mode = parsedMode
