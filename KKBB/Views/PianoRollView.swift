@@ -39,7 +39,14 @@ struct PianoRollView: View {
             let baseNote = UInt8((appState.octave + 1) * 12)
             let (whiteKeys, blackKeys) = generateKeys(baseNote: baseNote, mode: appState.mode)
             let whiteCount = Swift.max(1, whiteKeys.count)
-            let keyWidth = geometry.size.width / CGFloat(whiteCount)
+            let lastBlackKeyRightEdge = blackKeys.reduce(0.0) { maximum, key in
+                Swift.max(maximum, blackKeyBoundary(key: key) + 0.31)
+            }
+            let trailingBlackKeyPadding: CGFloat = 0.08
+            let visibleWidthInKeys = appState.mode == .pianoOneRow
+                ? lastBlackKeyRightEdge + trailingBlackKeyPadding
+                : CGFloat(whiteCount)
+            let keyWidth = geometry.size.width / visibleWidthInKeys
             let keyHeight = geometry.size.height
             let blackWidth = keyWidth * 0.62
             let blackHeight = keyHeight * 0.62
@@ -52,116 +59,29 @@ struct PianoRollView: View {
 
                 // White Keys
                 HStack(spacing: 1) {
-                    ForEach(whiteKeys) { key in
-                        let isActive = appState.activeNotes.contains(key.noteNumber)
-                        let isRoot = appState.pressedRootNotes.contains(key.noteNumber)
-                        let assignedChordID = appState.activeProfile.customKeyChords[key.noteNumber]
-                        let assignedChord = assignedChordID.flatMap { ChordType.find(by: $0) }
-                        let isChordActive = appState.activeNotes.count > appState.pressedRootNotes.count || appState.activeChordPadIndex != nil || (assignedChord != nil && assignedChord?.id != "none")
-
-                        ZStack(alignment: .bottom) {
-                            Rectangle()
-                                .fill(
-                                    isActive
-                                        ? (isChordActive ? (isRoot ? highlightColor : chordExtensionColor) : highlightColor)
-                                        : whiteKeyFill
-                                )
-                                .overlay(
-                                    Rectangle()
-                                        .stroke(Color.black.opacity(0.25), lineWidth: 0.5)
-                                )
-
-                            VStack(spacing: 2) {
-                                if let chord = assignedChord, chord.id != "none" {
-                                    Text(chord.shortName)
-                                        .font(.system(size: Swift.max(6.5, noteLabelSize * 0.85), weight: .bold))
-                                        .foregroundStyle(isActive ? (isRoot ? Color.white : Color.accentColor) : Color.secondary.opacity(0.65))
-                                        .lineLimit(1)
-                                }
-
-                                if let shortcut = key.shortcut {
-                                    Text(shortcut.uppercased())
-                                        .font(.system(size: shortcutSize, weight: .bold, design: .monospaced))
-                                        .foregroundStyle(isActive ? (isRoot ? .white : .primary) : .secondary)
-                                }
-                                Text(key.noteName)
-                                    .font(.system(size: noteLabelSize, weight: .medium))
-                                    .foregroundStyle(isActive && isRoot ? Color.white.opacity(0.8) : .secondary)
-                            }
-                            .padding(.bottom, 8)
-                            .overlay(alignment: .top) {
-                                if isRoot && isChordActive {
-                                    Circle()
-                                        .fill(Color.white)
-                                        .frame(width: 5.5, height: 5.5)
-                                        .shadow(color: .black.opacity(0.4), radius: 1, y: 0.5)
-                                        .offset(y: -7)
-                                }
-                            }
-                        }
-                        .frame(width: Swift.max(0, keyWidth - 1), height: keyHeight)
-                        .contentShape(Rectangle())
-                        .contextMenu {
-                            keyContextMenu(for: key)
-                        }
+                    ForEach(whiteKeys, id: \.noteNumber) { key in
+                        whiteKeyView(
+                            key: key,
+                            keyWidth: keyWidth,
+                            keyHeight: keyHeight,
+                            blackHeight: blackHeight,
+                            noteLabelSize: noteLabelSize
+                        )
                     }
                 }
 
                 // Black Keys Layer
-                ForEach(blackKeys) { key in
-                    let isActive = appState.activeNotes.contains(key.noteNumber)
-                    let isRoot = appState.pressedRootNotes.contains(key.noteNumber)
-                    let xOffset = calculateBlackKeyX(key: key, whiteWidth: keyWidth, blackWidth: blackWidth)
-                    let assignedChordID = appState.activeProfile.customKeyChords[key.noteNumber]
-                    let assignedChord = assignedChordID.flatMap { ChordType.find(by: $0) }
-                    let isChordActive = appState.activeNotes.count > appState.pressedRootNotes.count || appState.activeChordPadIndex != nil || (assignedChord != nil && assignedChord?.id != "none")
-
-                    ZStack(alignment: .bottom) {
-                        RoundedRectangle(cornerRadius: 3)
-                            .fill(
-                                isActive
-                                    ? (isChordActive ? (isRoot ? highlightColor : chordExtensionColor) : highlightColor)
-                                    : blackKeyFill
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 3)
-                                    .stroke(Color.black.opacity(0.6), lineWidth: 0.5)
-                            )
-                            .shadow(color: .black.opacity(0.25), radius: 2, x: 1, y: 2)
-
-                        VStack(spacing: 1.5) {
-                            if let chord = assignedChord, chord.id != "none" {
-                                Text(chord.shortName)
-                                    .font(.system(size: Swift.max(6.0, shortcutSize * 0.75), weight: .bold))
-                                    .foregroundStyle(isActive ? (isRoot ? Color.white : Color.white.opacity(0.85)) : Color.white.opacity(0.55))
-                                    .lineLimit(1)
-                            }
-
-                            if let shortcut = key.shortcut {
-                                Text(shortcut.uppercased())
-                                    .font(.system(size: Swift.max(7.5, shortcutSize * 0.9), weight: .bold, design: .monospaced))
-                                    .foregroundStyle(isActive ? (isRoot ? Color.white : Color.white.opacity(0.9)) : Color.white.opacity(0.9))
-                            }
-                        }
-                        .padding(.bottom, 6)
-                        .overlay(alignment: .top) {
-                            if isRoot && isChordActive {
-                                Circle()
-                                    .fill(Color.white)
-                                    .frame(width: 5, height: 5)
-                                    .shadow(color: .black.opacity(0.4), radius: 1, y: 0.5)
-                                    .offset(y: -6)
-                            }
-                        }
-                    }
-                    .frame(width: blackWidth, height: blackHeight)
-                    .offset(x: xOffset, y: 0)
-                    .contentShape(Rectangle())
-                    .contextMenu {
-                        keyContextMenu(for: key)
-                    }
+                ForEach(blackKeys, id: \.noteNumber) { key in
+                    blackKeyView(
+                        key: key,
+                        keyWidth: keyWidth,
+                        blackWidth: blackWidth,
+                        blackHeight: blackHeight,
+                        shortcutSize: shortcutSize
+                    )
                 }
             }
+            .clipped()
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -190,6 +110,148 @@ struct PianoRollView: View {
             .focusable(false)
         }
         .focusable(false)
+    }
+
+    @ViewBuilder
+    private func whiteKeyView(
+        key: KeyDescriptor,
+        keyWidth: CGFloat,
+        keyHeight: CGFloat,
+        blackHeight: CGFloat,
+        noteLabelSize: CGFloat
+    ) -> some View {
+        let isActive = appState.activeNotes.contains(key.noteNumber)
+        let isRoot = appState.pressedRootNotes.contains(key.noteNumber)
+        let assignedChordID = appState.activeProfile.customKeyChords[key.noteNumber]
+        let assignedChord = assignedChordID.flatMap { ChordType.find(by: $0) }
+        let isChordActive = appState.activeNotes.count > appState.pressedRootNotes.count
+            || appState.activeChordPadIndex != nil
+            || (assignedChord != nil && assignedChord?.id != "none")
+
+        ZStack(alignment: .bottom) {
+            Rectangle()
+                .fill(
+                    isActive
+                        ? (isChordActive ? (isRoot ? highlightColor : chordExtensionColor) : highlightColor)
+                        : whiteKeyFill
+                )
+                .overlay(
+                    Rectangle()
+                        .stroke(Color.black.opacity(0.25), lineWidth: 0.5)
+                )
+
+            VStack(spacing: 0) {
+                Color.clear
+                    .frame(height: blackHeight)
+                Spacer(minLength: 0)
+                if let shortcut = key.shortcut {
+                    Text(displayShortcut(shortcut))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(isActive ? (isRoot ? .white : .primary) : .secondary)
+                        .padding(.horizontal, 1)
+                }
+                Spacer(minLength: 0)
+                VStack(spacing: 2) {
+                    if let chord = assignedChord, chord.id != "none" {
+                        Text(chord.shortName)
+                            .font(.system(size: Swift.max(6.5, noteLabelSize * 0.85), weight: .bold))
+                            .foregroundStyle(isActive ? (isRoot ? Color.white : Color.accentColor) : Color.secondary.opacity(0.65))
+                            .lineLimit(1)
+                    }
+                    Text(KeyboardNoteLabel.format(key.noteName))
+                        .font(.system(size: noteLabelSize, weight: .medium))
+                        .foregroundStyle(isActive && isRoot ? Color.white.opacity(0.8) : .secondary)
+                }
+                .padding(.bottom, 8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .overlay(alignment: .top) {
+                if isRoot && isChordActive {
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 5.5, height: 5.5)
+                        .shadow(color: .black.opacity(0.4), radius: 1, y: 0.5)
+                        .offset(y: -7)
+                }
+            }
+        }
+        .frame(width: Swift.max(0, keyWidth - 1), height: keyHeight)
+        .contentShape(Rectangle())
+        .contextMenu {
+            keyContextMenu(for: key)
+        }
+    }
+
+    @ViewBuilder
+    private func blackKeyView(
+        key: KeyDescriptor,
+        keyWidth: CGFloat,
+        blackWidth: CGFloat,
+        blackHeight: CGFloat,
+        shortcutSize: CGFloat
+    ) -> some View {
+        let isActive = appState.activeNotes.contains(key.noteNumber)
+        let isRoot = appState.pressedRootNotes.contains(key.noteNumber)
+        let xOffset = calculateBlackKeyX(
+            key: key,
+            whiteWidth: keyWidth,
+            blackWidth: blackWidth
+        )
+        let assignedChordID = appState.activeProfile.customKeyChords[key.noteNumber]
+        let assignedChord = assignedChordID.flatMap { ChordType.find(by: $0) }
+        let isChordActive = appState.activeNotes.count > appState.pressedRootNotes.count
+            || appState.activeChordPadIndex != nil
+            || (assignedChord != nil && assignedChord?.id != "none")
+
+        ZStack(alignment: .bottom) {
+            RoundedRectangle(cornerRadius: 3)
+                .fill(
+                    isActive
+                        ? (isChordActive ? (isRoot ? highlightColor : chordExtensionColor) : highlightColor)
+                        : blackKeyFill
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3)
+                        .stroke(Color.black.opacity(0.6), lineWidth: 0.5)
+                )
+                .shadow(color: .black.opacity(0.25), radius: 2, x: 1, y: 2)
+
+            VStack(spacing: 1.5) {
+                if let chord = assignedChord, chord.id != "none" {
+                    Text(chord.shortName)
+                        .font(.system(size: Swift.max(6.0, shortcutSize * 0.75), weight: .bold))
+                        .foregroundStyle(isActive ? (isRoot ? Color.white : Color.white.opacity(0.85)) : Color.white.opacity(0.55))
+                        .lineLimit(1)
+                }
+
+                if let shortcut = key.shortcut {
+                    Text(displayShortcut(shortcut))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(isActive ? (isRoot ? Color.white : Color.white.opacity(0.9)) : Color.white.opacity(0.9))
+                        .padding(.horizontal, 1)
+                }
+            }
+            .padding(.bottom, 6)
+            .overlay(alignment: .top) {
+                if isRoot && isChordActive {
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 5, height: 5)
+                        .shadow(color: .black.opacity(0.4), radius: 1, y: 0.5)
+                        .offset(y: -6)
+                }
+            }
+        }
+        .frame(width: blackWidth, height: blackHeight)
+        .offset(x: xOffset, y: 0)
+        .contentShape(Rectangle())
+        .contextMenu {
+            keyContextMenu(for: key)
+        }
     }
 
     private func getChordNotes(root: UInt8) -> [UInt8] {
@@ -267,7 +329,11 @@ struct PianoRollView: View {
         // Check black keys first if within black key height
         if point.y <= blackHeight {
             for key in blackKeys {
-                let xOffset = calculateBlackKeyX(key: key, whiteWidth: keyWidth, blackWidth: blackWidth)
+                let xOffset = calculateBlackKeyX(
+                    key: key,
+                    whiteWidth: keyWidth,
+                    blackWidth: blackWidth
+                )
                 if point.x >= xOffset && point.x <= (xOffset + blackWidth) {
                     return (key.noteNumber, true)
                 }
@@ -275,8 +341,10 @@ struct PianoRollView: View {
         }
 
         // Check white keys
-        let whiteIndex = Int(point.x / keyWidth)
-        if whiteIndex >= 0 && whiteIndex < whiteKeys.count {
+        let pianoWidth = CGFloat(whiteKeys.count) * keyWidth
+        if point.x >= 0 && point.x <= pianoWidth {
+            let whiteIndex = Int(point.x / keyWidth)
+            guard whiteIndex < whiteKeys.count else { return nil }
             return (whiteKeys[whiteIndex].noteNumber, false)
         }
 
@@ -319,32 +387,36 @@ struct PianoRollView: View {
         appState.pressedRootNotes.remove(note)
     }
 
-    private func calculateBlackKeyX(key: KeyDescriptor, whiteWidth: CGFloat, blackWidth: CGFloat) -> CGFloat {
-        // Position black key centered at the boundary between white keys
-        let boundaryIndex: CGFloat
+    private func calculateBlackKeyX(
+        key: KeyDescriptor,
+        whiteWidth: CGFloat,
+        blackWidth: CGFloat
+    ) -> CGFloat {
+        (blackKeyBoundary(key: key) * whiteWidth) - (blackWidth / 2.0)
+    }
+
+    private func blackKeyBoundary(key: KeyDescriptor) -> CGFloat {
         if let explicit = key.boundaryIndex {
-            boundaryIndex = explicit
+            return explicit
         } else {
             let whiteBase = CGFloat(key.octaveOffset * 7)
 
             switch key.whiteIndex {
-            case 0: boundaryIndex = whiteBase + 1 // C# between C (0) and D (1)
-            case 1: boundaryIndex = whiteBase + 2 // D# between D (1) and E (2)
-            case 3: boundaryIndex = whiteBase + 4 // F# between F (3) and G (4)
-            case 4: boundaryIndex = whiteBase + 5 // G# between G (4) and A (5)
-            case 5: boundaryIndex = whiteBase + 6 // A# between A (5) and B (6)
-            default: boundaryIndex = 0
+            case 0: return whiteBase + 1
+            case 1: return whiteBase + 2
+            case 3: return whiteBase + 4
+            case 4: return whiteBase + 5
+            case 5: return whiteBase + 6
+            default: return 0
             }
         }
-
-        return (boundaryIndex * whiteWidth) - (blackWidth / 2.0)
     }
 
     private func generateKeys(baseNote: UInt8, mode: KeyboardMode) -> (white: [KeyDescriptor], black: [KeyDescriptor]) {
         var whites: [KeyDescriptor] = []
         var blacks: [KeyDescriptor] = []
 
-        let octaves = (mode == .oneOctave) ? 1 : 2
+        let octaves = (mode == .pianoOneRow) ? 1 : 2
         let shortcuts = shortcutsForMode(mode)
 
         let noteNamesWhite = ["C", "D", "E", "F", "G", "A", "B"]
@@ -483,11 +555,49 @@ struct PianoRollView: View {
         )
         globalWhiteIndex += 1
 
+        if mode == .pianoOneRow {
+            for (semitone, noteName, isBlack) in [
+                (17, "F", false), (18, "F#", true),
+                (19, "G", false), (20, "G#", true), (21, "A", false)
+            ] {
+                let note = UInt8(clamped: Int(baseNote) + semitone)
+                let shortcut = shortcuts[semitone]
+                if isBlack {
+                    let leftWhiteIndex = globalWhiteIndex - 1
+                    blacks.append(
+                        KeyDescriptor(
+                            id: note,
+                            noteNumber: note,
+                            noteName: "\(noteName)\(appState.octave + 1)",
+                            isBlack: true,
+                            shortcut: shortcut,
+                            whiteIndex: leftWhiteIndex,
+                            octaveOffset: 1,
+                            boundaryIndex: CGFloat(leftWhiteIndex + 1)
+                        )
+                    )
+                } else {
+                    whites.append(
+                        KeyDescriptor(
+                            id: note,
+                            noteNumber: note,
+                            noteName: "\(noteName)\(appState.octave + 1)",
+                            isBlack: false,
+                            shortcut: shortcut,
+                            whiteIndex: globalWhiteIndex,
+                            octaveOffset: 1
+                        )
+                    )
+                    globalWhiteIndex += 1
+                }
+            }
+        }
+
         return (whites, blacks)
     }
 
     private func shortcutsForMode(_ mode: KeyboardMode) -> [Int: String] {
-        let map = (mode == .oneOctave) ? appState.activeProfile.oneOctaveNoteMap : appState.activeProfile.twoOctaveNoteMap
+        let map = (mode == .pianoOneRow) ? appState.activeProfile.pianoOneRowNoteMap : appState.activeProfile.pianoTwoRowNoteMap
         var dict: [Int: String] = [:]
         for (char, semitone) in map {
             if let existing = dict[semitone] {
@@ -501,6 +611,10 @@ struct PianoRollView: View {
             }
         }
         return dict
+    }
+
+    private func displayShortcut(_ shortcut: String) -> String {
+        shortcut == "return" ? "↩" : shortcut.uppercased()
     }
 
     @ViewBuilder

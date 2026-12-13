@@ -5,7 +5,7 @@ struct KKBBApp: App {
     @State private var appState = AppState()
 
     var body: some Scene {
-        Window("KKBB — KeyKeyBoardBoard", id: "main") {
+        Window("KeyKeyBoardBoard Chromatic", id: "main") {
             ContentView(appState: appState)
         }
         .windowStyle(.titleBar)
@@ -50,7 +50,7 @@ struct KKBBApp: App {
                 ))
             }
 
-            CommandMenu("View") {
+            CommandGroup(after: .toolbar) {
                 Button("Full Workstation") {
                     appState.setWindowState(.full)
                 }

@@ -158,6 +158,7 @@ public final class MIDIManager {
         switch command {
         case .allNotesOff:
             allNotesOff(channel: channel, destinationUID: destinationUID)
+            BuiltInSound.shared.receive(event: .allNotesOff(channel: channel), destinationUID: destinationUID)
         default:
             sendRawBytes(command.rawBytes, destinationUID: destinationUID)
             let hex = command.rawBytes.map { String(format: "%02X", $0) }.joined(separator: " ")
@@ -254,6 +255,7 @@ extension MIDIManager: MIDIEventReceiver {
         case .pitchBend(let value, let channel):
             sendPitchBend(value: value, channel: channel, destinationUID: destinationUID)
         }
+        BuiltInSound.shared.receive(event: event, destinationUID: destinationUID)
     }
 }
 

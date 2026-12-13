@@ -203,7 +203,7 @@ struct SettingsView: View {
     }
 
     // MARK: - Keyboard Notes Tab
-    @State private var keyboardModeTab: KeyboardMode = .oneOctave
+    @State private var keyboardModeTab: KeyboardMode = .pianoOneRow
 
     private var keyboardTab: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -211,14 +211,14 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Key-to-Note Bindings")
                         .font(.title3.bold())
-                    Text("Configure physical computer keyboard keys for 1-octave and 2-octaves modes.")
+                    Text("Configure physical computer keyboard keys for the one-row and two-row piano modes.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Picker("Layout", selection: $keyboardModeTab) {
-                    Text("1-Octave").tag(KeyboardMode.oneOctave)
-                    Text("2-Octaves").tag(KeyboardMode.twoOctaves)
+                    Text("Piano: 1 row").tag(KeyboardMode.pianoOneRow)
+                    Text("Piano: 2 row").tag(KeyboardMode.pianoTwoRow)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -246,15 +246,15 @@ struct SettingsView: View {
                     GridItem(.flexible(minimum: 140, maximum: 200)),
                     GridItem(.flexible(minimum: 140, maximum: 200))
                 ], spacing: 10) {
-                    if keyboardModeTab == .oneOctave {
-                        ForEach(oneOctaveNoteNames, id: \.semitone) { item in
+                    if keyboardModeTab == .pianoOneRow {
+                        ForEach(pianoOneRowNoteNames, id: \.semitone) { item in
                             noteBindingCell(
                                 noteName: item.name,
                                 semitone: item.semitone,
-                                currentKey: keyForSemitone(item.semitone, in: appState.activeProfile.oneOctaveNoteMap),
+                                currentKey: keyForSemitone(item.semitone, in: appState.activeProfile.pianoOneRowNoteMap),
                                 isEditable: !appState.activeProfile.isDefault,
                                 onUpdate: { newKey in
-                                    setKey(newKey, for: item.semitone, in: &appState.activeProfile.oneOctaveNoteMap)
+                                    setKey(newKey, for: item.semitone, in: &appState.activeProfile.pianoOneRowNoteMap)
                                     appState.updateActiveProfile()
                                 }
                             )
@@ -264,10 +264,10 @@ struct SettingsView: View {
                             noteBindingCell(
                                 noteName: item.name,
                                 semitone: item.semitone,
-                                currentKey: keyForSemitone(item.semitone, in: appState.activeProfile.twoOctaveNoteMap),
+                                currentKey: keyForSemitone(item.semitone, in: appState.activeProfile.pianoTwoRowNoteMap),
                                 isEditable: !appState.activeProfile.isDefault,
                                 onUpdate: { newKey in
-                                    setKey(newKey, for: item.semitone, in: &appState.activeProfile.twoOctaveNoteMap)
+                                    setKey(newKey, for: item.semitone, in: &appState.activeProfile.pianoTwoRowNoteMap)
                                     appState.updateActiveProfile()
                                 }
                             )
@@ -303,9 +303,9 @@ struct SettingsView: View {
                     }
                 ))
                 .textFieldStyle(.roundedBorder)
-                .frame(width: 45)
+                .frame(width: 65)
             } else {
-                Text(currentKey.isEmpty ? "-" : currentKey.uppercased())
+                Text(currentKey == "return" ? "return" : (currentKey.isEmpty ? "-" : currentKey.uppercased()))
                     .font(.system(.body, design: .monospaced).bold())
                     .frame(width: 36, height: 24)
                     .background(Color.secondary.opacity(0.15))
@@ -333,13 +333,14 @@ struct SettingsView: View {
     }
 
     // Note Names helpers
-    private var oneOctaveNoteNames: [(name: String, semitone: Int)] {
+    private var pianoOneRowNoteNames: [(name: String, semitone: Int)] {
         [
             ("C", 0), ("C#", 1), ("D", 2), ("D#", 3),
             ("E", 4), ("F", 5), ("F#", 6), ("G", 7),
             ("G#", 8), ("A", 9), ("A#", 10), ("B", 11),
             ("C (+1)", 12), ("C# (+1)", 13), ("D (+1)", 14), ("D# (+1)", 15),
-            ("E (+1)", 16)
+            ("E (+1)", 16), ("F (+1)", 17), ("F# (+1)", 18), ("G (+1)", 19),
+            ("G# (+1)", 20), ("A (+1)", 21)
         ]
     }
 

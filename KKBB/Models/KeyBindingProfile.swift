@@ -218,8 +218,8 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
     public var id: UUID
     public var name: String
     public var isReadOnly: Bool
-    public var oneOctaveNoteMap: [String: Int]
-    public var twoOctaveNoteMap: [String: Int]
+    public var pianoOneRowNoteMap: [String: Int]
+    public var pianoTwoRowNoteMap: [String: Int]
     public var ccBindings: [CCKeyBinding]
     public var mouseVerticalVelocityEnabled: Bool
     public var knobs: [KnobConfig]
@@ -236,8 +236,8 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
         id: UUID = UUID(),
         name: String,
         isReadOnly: Bool = false,
-        oneOctaveNoteMap: [String: Int],
-        twoOctaveNoteMap: [String: Int],
+        pianoOneRowNoteMap: [String: Int],
+        pianoTwoRowNoteMap: [String: Int],
         ccBindings: [CCKeyBinding] = [],
         mouseVerticalVelocityEnabled: Bool = true,
         knobs: [KnobConfig] = KnobConfig.defaultKnobs,
@@ -249,8 +249,8 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
         self.id = id
         self.name = name
         self.isReadOnly = isReadOnly
-        self.oneOctaveNoteMap = oneOctaveNoteMap
-        self.twoOctaveNoteMap = twoOctaveNoteMap
+        self.pianoOneRowNoteMap = pianoOneRowNoteMap
+        self.pianoTwoRowNoteMap = pianoTwoRowNoteMap
         self.ccBindings = ccBindings
         self.mouseVerticalVelocityEnabled = mouseVerticalVelocityEnabled
         self.knobs = knobs
@@ -261,7 +261,9 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, isReadOnly, oneOctaveNoteMap, twoOctaveNoteMap, ccBindings, mouseVerticalVelocityEnabled, knobs, chordPads, customKeyChords, drumPads, computerKeyboardKeys
+        case id, name, isReadOnly, ccBindings, mouseVerticalVelocityEnabled, knobs, chordPads, customKeyChords, drumPads, computerKeyboardKeys
+        case pianoOneRowNoteMap = "oneOctaveNoteMap"
+        case pianoTwoRowNoteMap = "twoOctaveNoteMap"
     }
 
     public init(from decoder: Decoder) throws {
@@ -269,8 +271,8 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
         self.id = try container.decode(UUID.self, forKey: .id)
         self.name = try container.decode(String.self, forKey: .name)
         self.isReadOnly = try container.decodeIfPresent(Bool.self, forKey: .isReadOnly) ?? false
-        self.oneOctaveNoteMap = try container.decode([String: Int].self, forKey: .oneOctaveNoteMap)
-        self.twoOctaveNoteMap = try container.decode([String: Int].self, forKey: .twoOctaveNoteMap)
+        self.pianoOneRowNoteMap = try container.decode([String: Int].self, forKey: .pianoOneRowNoteMap)
+        self.pianoTwoRowNoteMap = try container.decode([String: Int].self, forKey: .pianoTwoRowNoteMap)
         self.ccBindings = try container.decodeIfPresent([CCKeyBinding].self, forKey: .ccBindings) ?? []
         self.mouseVerticalVelocityEnabled = try container.decodeIfPresent(Bool.self, forKey: .mouseVerticalVelocityEnabled) ?? true
         self.knobs = try container.decodeIfPresent([KnobConfig].self, forKey: .knobs) ?? KnobConfig.defaultKnobs
@@ -281,13 +283,14 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
     }
 
     public static let defaultProfile: KeyBindingProfile = {
-        let oneOctave: [String: Int] = [
+        let pianoOneRow: [String: Int] = [
             "a": 0, "w": 1, "s": 2, "e": 3, "d": 4, "f": 5,
             "t": 6, "g": 7, "y": 8, "h": 9, "u": 10, "j": 11,
-            "k": 12, "o": 13, "l": 14, "p": 15
+            "k": 12, "o": 13, "l": 14, "p": 15,
+            ";": 16, "'": 17, "]": 18, "return": 19, "\\": 20
         ]
 
-        let twoOctave: [String: Int] = [
+        let pianoTwoRow: [String: Int] = [
             "z": 0, "s": 1, "x": 2, "d": 3, "c": 4, "v": 5,
             "g": 6, "b": 7, "h": 8, "n": 9, "j": 10, "m": 11,
             ",": 12, "q": 12, "2": 13, "w": 14, "3": 15, "e": 16,
@@ -308,8 +311,8 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
         return KeyBindingProfile(
             name: "Default",
             isReadOnly: true,
-            oneOctaveNoteMap: oneOctave,
-            twoOctaveNoteMap: twoOctave,
+            pianoOneRowNoteMap: pianoOneRow,
+            pianoTwoRowNoteMap: pianoTwoRow,
             ccBindings: defaultCCs,
             mouseVerticalVelocityEnabled: true,
             knobs: KnobConfig.defaultKnobs,

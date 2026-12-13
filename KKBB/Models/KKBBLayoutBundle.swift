@@ -10,6 +10,7 @@ public struct KKBBLayoutBundle: Codable {
     public var computerKeyboardType: ComputerKeyboardType?
     public var computerKeyboardLayer: ComputerKeyboardLayer?
     public var chromaticSystem: ChromaticSystem?
+    public var chromaticRange: ChromaticRange?
     public var chromaticTranspose: Int?
     public var chromaticPosition: Int?
 
@@ -23,6 +24,7 @@ public struct KKBBLayoutBundle: Codable {
         computerKeyboardType: ComputerKeyboardType? = nil,
         computerKeyboardLayer: ComputerKeyboardLayer? = nil,
         chromaticSystem: ChromaticSystem? = nil,
+        chromaticRange: ChromaticRange? = nil,
         chromaticTranspose: Int? = nil,
         chromaticPosition: Int? = nil
     ) {
@@ -35,6 +37,7 @@ public struct KKBBLayoutBundle: Codable {
         self.computerKeyboardType = computerKeyboardType
         self.computerKeyboardLayer = computerKeyboardLayer
         self.chromaticSystem = chromaticSystem
+        self.chromaticRange = chromaticRange
         self.chromaticTranspose = chromaticTranspose
         self.chromaticPosition = chromaticPosition
     }

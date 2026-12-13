@@ -17,6 +17,20 @@
   /tmp/kkbb-chromatic-tests
   ```
 
+- Run the standalone label test when changing keyboard note formatting:
+
+  ```bash
+  swiftc KKBB/Models/KeyboardNoteLabel.swift Tests/KeyboardNoteLabelTests.swift -o /tmp/kkbb-note-label-tests
+  /tmp/kkbb-note-label-tests
+  ```
+
+- Run the standalone local MIDI routing test when changing built-in sound routing:
+
+  ```bash
+  swiftc KKBB/Pipeline/MIDIEvent.swift KKBB/Pipeline/LocalMIDIEventRouter.swift Tests/LocalMIDIEventRouterTests.swift -o /tmp/kkbb-local-midi-tests
+  /tmp/kkbb-local-midi-tests
+  ```
+
 - Use the build as a baseline check; validate MIDI, keyboard-focus, and window behavior interactively on macOS when changing those areas.
 
 ## Source map
@@ -35,4 +49,4 @@
 - This Xcode project explicitly lists Swift files in `KKBB.xcodeproj/project.pbxproj`. When adding a source file, add its file reference, group entry, build-file entry, and Sources build-phase entry; placing it in a source directory alone does not include it in the app target.
 - Preserve note lifecycle behavior: release active notes and controllers when their triggering keys are released, the app loses focus, or a mode/state transition requires cleanup. Keep the existing panic/all-notes-off path available to prevent stuck notes.
 - Layouts are persisted and exported as `.kkbb` or `.json`. Keep serialized layout compatibility in mind when changing layout/profile models.
-- Update `README.md` when changing user-facing behavior, shortcuts, build requirements, or release/install steps. Keep this file focused on development workflow and implementation constraints.
+- Treat `README.md` as a user-facing introduction, not a routine coding-task log. Update it when needed for user-facing behavior, shortcuts, build requirements, or release/install steps; put useful implementation guidance in this file instead.

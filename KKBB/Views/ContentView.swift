@@ -26,6 +26,14 @@ struct ContentView: View {
         .sheet(isPresented: $appState.showSettingsModal) {
             SettingsView(appState: appState)
         }
+        .alert("System MIDI Sound Unavailable", isPresented: Binding(
+            get: { BuiltInSound.shared.errorMessage != nil },
+            set: { if !$0 { BuiltInSound.shared.errorMessage = nil } }
+        )) {
+            Button("OK") { BuiltInSound.shared.errorMessage = nil }
+        } message: {
+            Text(BuiltInSound.shared.errorMessage ?? "")
+        }
         .background {
             // Hidden button to catch Cmd+, shortcut
             Button("") {
@@ -38,6 +46,7 @@ struct ContentView: View {
         .onAppear {
             refreshDestinations()
             KeyboardMonitor.shared.start(with: appState)
+            BuiltInSound.shared.restorePreference()
             appState.applyWindowLevel()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                 NSApp.keyWindow?.makeFirstResponder(nil)

@@ -73,6 +73,15 @@ public final class AppState {
         }
     }
 
+    public var chromaticRange: ChromaticRange = .extended {
+        didSet {
+            if chromaticRange != oldValue {
+                KeyboardMonitor.shared.releaseChromaticNotes()
+                defaults.set(chromaticRange.rawValue, forKey: "kkbb.chromaticRange")
+            }
+        }
+    }
+
     public var chromaticTranspose: Int = 0 {
         didSet {
             if chromaticTranspose != oldValue {
@@ -316,6 +325,7 @@ public final class AppState {
             computerKeyboardType: computerKeyboardType,
             computerKeyboardLayer: computerKeyboardLayer,
             chromaticSystem: chromaticSystem,
+            chromaticRange: chromaticRange,
             chromaticTranspose: chromaticTranspose,
             chromaticPosition: chromaticPosition
         )
@@ -334,6 +344,7 @@ public final class AppState {
             throw CocoaError(.fileReadCorruptFile)
         }
         chromaticSystem = layout.chromaticSystem ?? .c
+        chromaticRange = layout.chromaticRange ?? .extended
         chromaticTranspose = layout.chromaticTranspose ?? 0
         chromaticPosition = layout.chromaticPosition ?? 0
         if let pads = layout.drumPads {
@@ -366,6 +377,7 @@ public final class AppState {
 
     public func clearAllLayout() {
         chromaticSystem = .c
+        chromaticRange = .extended
         chromaticTranspose = 0
         chromaticPosition = 0
         activeDrumPadCCToggles.removeAll()
@@ -674,6 +686,10 @@ public final class AppState {
            let system = ChromaticSystem(rawValue: savedSystem) {
             self.chromaticSystem = system
         }
+        if let savedRange = defaults.string(forKey: "kkbb.chromaticRange"),
+           let range = ChromaticRange(rawValue: savedRange) {
+            self.chromaticRange = range
+        }
         let savedTranspose = defaults.integer(forKey: "kkbb.chromaticTranspose")
         if ChromaticKeyboard.transposeRange.contains(savedTranspose) {
             self.chromaticTranspose = savedTranspose
@@ -686,7 +702,7 @@ public final class AppState {
            let parsedMode = KeyboardMode(rawValue: savedMode) {
             self.mode = parsedMode
         } else {
-            self.mode = .oneOctave
+            self.mode = .pianoOneRow
         }
 
         if defaults.object(forKey: "kkbb.destinationUID") != nil {
@@ -791,8 +807,8 @@ public final class AppState {
         let newProfile = KeyBindingProfile(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             isReadOnly: false,
-            oneOctaveNoteMap: base.oneOctaveNoteMap,
-            twoOctaveNoteMap: base.twoOctaveNoteMap,
+            pianoOneRowNoteMap: base.pianoOneRowNoteMap,
+            pianoTwoRowNoteMap: base.pianoTwoRowNoteMap,
             ccBindings: base.ccBindings,
             mouseVerticalVelocityEnabled: base.mouseVerticalVelocityEnabled,
             knobs: base.knobs,

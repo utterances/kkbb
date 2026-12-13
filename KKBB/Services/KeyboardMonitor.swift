@@ -35,6 +35,7 @@ public final class KeyboardMonitor {
     }
 
     private var chromaticTriggers: [ChromaticInput: ChromaticTrigger] = [:]
+    private var chromaticModifiers = ChromaticModifierTracker()
 
     private init() {}
 
@@ -103,6 +104,15 @@ public final class KeyboardMonitor {
 
         // 1. Update physical modifiers tracking
         if event.type == .flagsChanged {
+            if let pressed = chromaticModifiers.update(keyCode: event.keyCode,
+                                                       modifierFlags: event.modifierFlags.rawValue) {
+                let input = ChromaticInput.keyboard(event.keyCode)
+                if !pressed {
+                    releaseChromaticInput(input)
+                } else if appState.mode == .chromatic && canPlayChromaticModifier(event) {
+                    pressChromaticInput(input, keyCode: event.keyCode)
+                }
+            }
             DispatchQueue.main.async {
                 appState.activePhysicalModifiers = event.modifierFlags
             }
@@ -171,11 +181,16 @@ public final class KeyboardMonitor {
                 if event.modifierFlags.contains(.command) {
                     return false
                 }
-                if ChromaticKeyboard.key(for: event.keyCode) != nil {
-                    if !event.isARepeat {
-                        pressChromaticInput(.keyboard(event.keyCode), keyCode: event.keyCode)
+                if let key = ChromaticKeyboard.key(for: event.keyCode) {
+                    if ChromaticKeyboard.isPlayable(key, range: appState.chromaticRange) {
+                        if !event.isARepeat {
+                            pressChromaticInput(.keyboard(event.keyCode), keyCode: event.keyCode)
+                        }
+                        return true
                     }
-                    return true
+                    if ChromaticKeyboard.extendedOnlyKeyCodes.contains(key.keyCode) {
+                        return true
+                    }
                 }
             }
 
@@ -346,7 +361,11 @@ public final class KeyboardMonitor {
             }
 
             guard let rootNote = resolveNote(for: event, mode: appState.mode, octave: appState.octave, profile: appState.activeProfile) else {
-                return false
+                let isPianoMode = appState.mode == .pianoOneRow || appState.mode == .pianoTwoRow
+                let hasSystemShortcutModifier = event.modifierFlags.contains(.command)
+                    || event.modifierFlags.contains(.control)
+                    || event.modifierFlags.contains(.option)
+                return isPianoMode && !hasSystemShortcutModifier
             }
 
             let notesToPlay = appState.notesForRoot(rootNote)
@@ -451,6 +470,7 @@ public final class KeyboardMonitor {
     public func allNotesOff() {
         guard let appState = appState else { return }
         releaseChromaticNotes()
+        chromaticModifiers.reset()
         for notes in pressedKeyToNotes.values {
             for note in notes {
                 pipeline.sendNoteOff(note: note, channel: appState.channel, destinationUID: appState.selectedDestinationUID)
@@ -464,6 +484,7 @@ public final class KeyboardMonitor {
         pressedKeyToCC.removeAll()
         activeCCToggleStates.removeAll()
         pipeline.allNotesOff(channel: appState.channel, destinationUID: appState.selectedDestinationUID)
+        BuiltInSound.shared.silence()
         DispatchQueue.main.async {
             appState.activeNotes.removeAll()
             appState.pressedRootNotes.removeAll()
@@ -488,7 +509,8 @@ public final class KeyboardMonitor {
               let root = ChromaticKeyboard.note(for: key, system: appState.chromaticSystem,
                                                  octave: appState.octave,
                                                  transpose: appState.chromaticTranspose,
-                                                 position: appState.chromaticPosition) else { return }
+                                                 position: appState.chromaticPosition,
+                                                 range: appState.chromaticRange) else { return }
 
         let trigger = ChromaticTrigger(token: UUID(), root: root, notes: appState.notesForRoot(root),
                                        channel: appState.channel, destinationUID: appState.selectedDestinationUID,
@@ -539,23 +561,38 @@ public final class KeyboardMonitor {
         }
     }
 
+    private func canPlayChromaticModifier(_ event: NSEvent) -> Bool {
+        guard NSApp.isActive, keyCaptureHandler == nil, !event.modifierFlags.contains(.command),
+              !NSApp.windows.contains(where: { $0.isSheet || $0.attachedSheet != nil }) else {
+            return false
+        }
+        if let responder = event.window?.firstResponder ?? NSApp.keyWindow?.firstResponder,
+           responder is NSText || responder is NSTextView || responder is NSTextField {
+            return false
+        }
+        return true
+    }
+
     private func resolveNote(for event: NSEvent, mode: KeyboardMode, octave: Int, profile: KeyBindingProfile) -> UInt8? {
-        guard let charStr = event.charactersIgnoringModifiers?.lowercased(),
-              let char = charStr.first else {
+        let keyString: String
+        if event.keyCode == 36 {
+            keyString = "return"
+        } else if let char = event.charactersIgnoringModifiers?.lowercased().first {
+            keyString = String(char)
+        } else {
             return nil
         }
-        let keyString = String(char)
 
         let baseNote = UInt8((octave + 1) * 12) // Octave 3 -> Note 48 (C3)
 
         switch mode {
-        case .oneOctave:
-            if let semitone = profile.oneOctaveNoteMap[keyString] {
+        case .pianoOneRow:
+            if let semitone = profile.pianoOneRowNoteMap[keyString] {
                 let finalNote = Int(baseNote) + semitone
                 return (0...127).contains(finalNote) ? UInt8(finalNote) : nil
             }
-        case .twoOctaves:
-            if let semitone = profile.twoOctaveNoteMap[keyString] {
+        case .pianoTwoRow:
+            if let semitone = profile.pianoTwoRowNoteMap[keyString] {
                 let finalNote = Int(baseNote) + semitone
                 return (0...127).contains(finalNote) ? UInt8(finalNote) : nil
             }

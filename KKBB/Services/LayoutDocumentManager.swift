@@ -74,6 +74,7 @@ public final class LayoutDocumentManager {
         let hasPads = !appState.activeProfile.drumPads.isEmpty
         let hasKeys = !appState.activeProfile.computerKeyboardKeys.isEmpty
         let hasChromaticSettings = appState.chromaticSystem != .c
+            || appState.chromaticRange != .extended
             || appState.chromaticTranspose != 0 || appState.chromaticPosition != 0
 
         if hasPads || hasKeys || hasChromaticSettings {
