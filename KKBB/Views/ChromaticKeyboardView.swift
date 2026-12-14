@@ -3,6 +3,7 @@ import AppKit
 
 struct ChromaticKeyboardView: View {
     @Bindable var appState: AppState
+    @Environment(\.colorScheme) private var colorScheme
     @State private var mouseKeys: Set<UInt16> = []
 
     var body: some View {
@@ -82,7 +83,7 @@ struct ChromaticKeyboardView: View {
             }
             // Filling after the stroke hides borders between neighboring keys.
 //            context.stroke(path, with: .color(Color(.darkGray)), lineWidth: 1)
-            context.fill(path, with: .color(.black))
+            context.fill(path, with: .color(colorScheme == .light ? Color(.lightGray).opacity(0.6) : .black))
         }
         .padding(-spacing)
         .allowsHitTesting(false)

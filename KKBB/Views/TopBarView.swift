@@ -4,11 +4,11 @@ struct TopBarView: View {
     @Bindable var appState: AppState
 
     var body: some View {
-        VStack {
+        VStack(alignment: .leading) {
             // LINE 1: MIDI ROUTING & SYSTEM CONTROLS
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .center, spacing: 10) {
                 // MIDI Output Destination
-                HStack {
+                HStack(spacing:4) {
                     Text("MIDI Output")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(.secondary)
@@ -30,7 +30,7 @@ struct TopBarView: View {
                 }
 
                 // Channel
-                HStack {
+                HStack(spacing:4) {
                     Text("Channel")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(.secondary)
@@ -100,7 +100,7 @@ struct TopBarView: View {
             // LINE 2: PERFORMANCE MODE & LAYOUT CONFIGURATION
             HStack(alignment: .center, spacing: 12) {
                 // Mode
-                HStack {
+                HStack(spacing: 4) {
                     Text("Mode")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(.secondary)
@@ -130,7 +130,7 @@ struct TopBarView: View {
                             ForEach(PianoRowMode.allCases) { rowMode in
                                 Text(rowMode.rawValue).tag(rowMode)
                             }
-                        }
+                        }.controlSize(.small)
                         .pickerStyle(.segmented)
                         .labelsHidden()
                         .fixedSize()
@@ -151,7 +151,7 @@ struct TopBarView: View {
                             ForEach(PianoViewMode.allCases) { viewMode in
                                 Text(viewMode.rawValue).tag(viewMode)
                             }
-                        }
+                        }.controlSize(.small)
                         .pickerStyle(.segmented)
                         .labelsHidden()
                         .fixedSize()
@@ -220,15 +220,17 @@ struct TopBarView: View {
                         Text("Transpose").fixedSize()
                         Button("−") {
                             appState.chromaticTranspose -= 1
-                        }
+                        }.frame(width: 22)
                         .disabled(appState.chromaticTranspose <= ChromaticKeyboard.transposeRange.lowerBound)
+                        .fixedSize()
                         Text("\(appState.chromaticTranspose)")
                             .monospacedDigit()
                             .frame(minWidth: 18)
                         Button("+") {
                             appState.chromaticTranspose += 1
-                        }
+                        }.frame(width: 22)
                         .disabled(appState.chromaticTranspose >= ChromaticKeyboard.transposeRange.upperBound)
+                        .fixedSize()
                     }
                     .help("Transpose by semitone (Option-Up/Down)")
                     
@@ -236,14 +238,16 @@ struct TopBarView: View {
                         Text("C position").fixedSize()
                         Button("‹") {
                             appState.chromaticPosition -= 1
-                        }
+                        }.frame(width: 22)
                         .disabled(appState.chromaticPosition <= ChromaticKeyboard.positionRange.lowerBound)
+                        .fixedSize()
                         Text("\(appState.chromaticPosition)")
                             .monospacedDigit()
                             .frame(minWidth: 16)
                         Button("›") {
                             appState.chromaticPosition += 1
-                        }
+                        }.frame(width: 22)
+                        .fixedSize()
                         .disabled(appState.chromaticPosition >= ChromaticKeyboard.positionRange.upperBound)
                     }
                     .help("Shift the layout left or right by one key")
@@ -254,7 +258,7 @@ struct TopBarView: View {
                     )
                 }
 
-                Spacer(minLength: 8)
+//                Spacer(minLength: 8)
             }
         }
 
