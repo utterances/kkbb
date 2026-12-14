@@ -170,7 +170,7 @@ struct PianoRollView: View {
         let fill: Color = note == nil
             ? .clear
             : isActive ? Color.accentColor.opacity(isRoot ? 0.85 : 0.45)
-            : isBlack ? Color(nsColor: .darkGray) : Color.white.opacity(0.85)
+            : isBlack ? Color(.darkGray) :Color(.lightGray)
         let border: Color = note == nil ? Color.secondary.opacity(0.45) : Color.black.opacity(0.45)
         let helpText = note.map {
             "\(key.label): \(MIDIManager.noteName(for: $0))"

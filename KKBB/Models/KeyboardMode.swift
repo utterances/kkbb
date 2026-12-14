@@ -15,8 +15,8 @@ public enum PianoRowMode: String, CaseIterable, Identifiable, Codable {
 }
 
 public enum KeyboardMode: String, CaseIterable, Identifiable, Codable {
-    case piano = "Piano"
     case chromatic = "Chromatic Accordion"
+    case piano = "Piano"
     case drumGrid = "4x4 Grid"
     case computerKeyboard = "Computer Keyboard"
 

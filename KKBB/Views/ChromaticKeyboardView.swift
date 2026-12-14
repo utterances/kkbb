@@ -103,7 +103,7 @@ struct ChromaticKeyboardView: View {
         let fill: Color = !isPlayable ? .clear :
             note == nil ? .secondary.opacity(0.1) :
             isActive ? Color.accentColor.opacity(isRoot ? 0.85 : 0.45) :
-            isBlack ? Color(nsColor: .darkGray) : Color.gray
+        isBlack ? Color(.darkGray) : Color(.lightGray)
         let border: Color = !isPlayable ? Color.secondary.opacity(0.45) : Color.black.opacity(0.45)
         let shadowColor: Color = !isPlayable ? .clear : Color.black.opacity(0.2)
         let shadowRadius: CGFloat = !isPlayable ? 0 : 1

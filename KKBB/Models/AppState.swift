@@ -739,7 +739,7 @@ public final class AppState {
         if let savedMode, let parsedMode = KeyboardMode(rawValue: savedMode) {
             self.mode = parsedMode
         } else {
-            self.mode = .piano
+            self.mode = .chromatic
         }
 
         if defaults.object(forKey: "kkbb.destinationUID") != nil {
