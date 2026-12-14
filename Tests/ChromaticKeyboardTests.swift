@@ -31,12 +31,12 @@ struct ChromaticKeyboardTests {
 
         func note(_ row: Int, _ column: Int, _ system: ChromaticSystem = .c,
                   octave: Int = 3, transpose: Int = 0, position: Int = 0,
-                  range: ChromaticRange = .extended) -> UInt8? {
+                  range: KeyboardRange = .extended) -> UInt8? {
             ChromaticKeyboard.note(for: rows[row][column], system: system, octave: octave,
                                    transpose: transpose, position: position, range: range)
         }
 
-        func noteForKey(_ label: String, _ system: ChromaticSystem, range: ChromaticRange = .extended) -> UInt8? {
+        func noteForKey(_ label: String, _ system: ChromaticSystem, range: KeyboardRange = .extended) -> UInt8? {
             guard let key = rows.flatMap({ $0 }).first(where: { $0.label == label }) else {
                 preconditionFailure("Missing key \(label)")
             }
@@ -59,7 +59,7 @@ struct ChromaticKeyboardTests {
             precondition(noteForKey(label, .b) == UInt8(expected), "B system duplicate: \(label)")
         }
         for label in ["`", "tab", "caps lock"] {
-            for range in ChromaticRange.allCases {
+            for range in KeyboardRange.allCases {
                 precondition(noteForKey(label, .c, range: range) == nil, "\(label) must be unassigned in \(range)")
                 precondition(noteForKey(label, .b, range: range) == nil, "\(label) must be unassigned in \(range)")
             }
@@ -73,7 +73,7 @@ struct ChromaticKeyboardTests {
             precondition(noteForKey(label, .b, range: .regular) == nil, "B system regular must unassign: \(label)")
         }
         for system in ChromaticSystem.allCases {
-            for range in ChromaticRange.allCases {
+            for range in KeyboardRange.allCases {
                 for row in rows.indices {
                     let playable = rows[row].filter { ChromaticKeyboard.isPlayable($0, range: range) }
                     for idx in 0..<(playable.count - 1) {

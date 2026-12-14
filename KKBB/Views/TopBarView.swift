@@ -12,6 +12,7 @@ struct TopBarView: View {
                     Text("MIDI Output")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(.secondary)
+                        .fixedSize()
                     Picker("Output", selection: $appState.selectedDestinationUID) {
                         Text("KKBB Virtual Only").tag(Int32?.none)
                         Divider()
@@ -112,6 +113,57 @@ struct TopBarView: View {
                     .labelsHidden()
                 }
 
+                if appState.mode == .piano {
+                    Divider()
+                    HStack {
+                        Text("Rows")
+                            .font(.system(.footnote, weight: .medium))
+                            .foregroundStyle(.secondary)
+                        Picker("Rows", selection: Binding(
+                            get: { appState.pianoRowMode },
+                            set: { newValue in
+                                withAnimation {
+                                    appState.pianoRowMode = newValue
+                                }
+                            }
+                        )) {
+                            ForEach(PianoRowMode.allCases) { rowMode in
+                                Text(rowMode.rawValue).tag(rowMode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+
+                    HStack {
+                        Text("View")
+                            .font(.system(.footnote, weight: .medium))
+                            .foregroundStyle(.secondary)
+                        Picker("View", selection: Binding(
+                            get: { appState.pianoViewMode },
+                            set: { newValue in
+                                withAnimation {
+                                    appState.pianoViewMode = newValue
+                                }
+                            }
+                        )) {
+                            ForEach(PianoViewMode.allCases) { viewMode in
+                                Text(viewMode.rawValue).tag(viewMode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+
+                    Divider()
+                    KeyboardRangePicker(
+                        selection: $appState.keyboardRange,
+                        helpText: "Enable or disable the extended right-edge piano keys"
+                    )
+                }
+
                 // Computer Keyboard Sub-Layout & Layer
                 if appState.mode == .computerKeyboard {
                     Divider()
@@ -147,12 +199,22 @@ struct TopBarView: View {
 
                 if appState.mode == .chromatic {
                     Divider()
-                    Picker("System", selection: $appState.chromaticSystem) {
+                    Picker("System", selection: Binding(
+                        get: { appState.chromaticSystem },
+                        set: { newValue in
+                            withAnimation {
+                                appState.chromaticSystem = newValue
+                            }
+                        }
+                    )) {
                         ForEach(ChromaticSystem.allCases) { system in
                             Text(system.rawValue).tag(system)
                         }
-                    }.fixedSize()
+                    }
+                    .pickerStyle(.segmented)
                     .labelsHidden()
+                    .fixedSize()
+                    .controlSize(.small)
                     
                     HStack(spacing: 2) {
                         Text("Transpose").fixedSize()
@@ -186,23 +248,44 @@ struct TopBarView: View {
                     }
                     .help("Shift the layout left or right by one key")
                     Divider()
-                    Picker("Range", selection: $appState.chromaticRange) {
-                        ForEach(ChromaticRange.allCases) { range in
-                            Text(range.rawValue).tag(range)
-                        }
-                    }.fixedSize()
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .help("Switch between regular and extended chromatic key range")
+                    KeyboardRangePicker(
+                        selection: $appState.keyboardRange,
+                        helpText: "Switch between regular and extended chromatic key range"
+                    )
                 }
 
                 Spacer(minLength: 8)
             }
         }
+
         .padding(.horizontal)
         .padding(.vertical, 6)
 //        .frame(height: 62)
         .background(.bar)
+    }
+}
+
+private struct KeyboardRangePicker: View {
+    @Binding var selection: KeyboardRange
+    let helpText: String
+
+    var body: some View {
+        Picker("Range", selection: Binding(
+            get: { selection },
+            set: { newValue in
+                withAnimation {
+                    selection = newValue
+                }
+            }
+        )) {
+            ForEach(KeyboardRange.allCases) { range in
+                Text(range.rawValue).tag(range)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        .fixedSize()
+        .help(helpText)
     }
 }

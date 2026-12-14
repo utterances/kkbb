@@ -203,7 +203,7 @@ struct SettingsView: View {
     }
 
     // MARK: - Keyboard Notes Tab
-    @State private var keyboardModeTab: KeyboardMode = .pianoOneRow
+    @State private var keyboardModeTab: PianoRowMode = .one
 
     private var keyboardTab: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -211,14 +211,14 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Key-to-Note Bindings")
                         .font(.title3.bold())
-                    Text("Configure physical computer keyboard keys for the one-row and two-row piano modes.")
+                    Text("Configure physical computer keyboard keys for the one-row and two-row piano layouts.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Picker("Layout", selection: $keyboardModeTab) {
-                    Text("Piano: 1 row").tag(KeyboardMode.pianoOneRow)
-                    Text("Piano: 2 row").tag(KeyboardMode.pianoTwoRow)
+                    Text("1 Row").tag(PianoRowMode.one)
+                    Text("2 Rows").tag(PianoRowMode.two)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -246,7 +246,7 @@ struct SettingsView: View {
                     GridItem(.flexible(minimum: 140, maximum: 200)),
                     GridItem(.flexible(minimum: 140, maximum: 200))
                 ], spacing: 10) {
-                    if keyboardModeTab == .pianoOneRow {
+                    if keyboardModeTab == .one {
                         ForEach(pianoOneRowNoteNames, id: \.semitone) { item in
                             noteBindingCell(
                                 noteName: item.name,
@@ -352,7 +352,8 @@ struct SettingsView: View {
             ("C2", 12), ("C#2", 13), ("D2", 14), ("D#2", 15),
             ("E2", 16), ("F2", 17), ("F#2", 18), ("G2", 19),
             ("G#2", 20), ("A2", 21), ("A#2", 22), ("B2", 23),
-            ("C3", 24), ("C#3", 25), ("D3", 26), ("D#3", 27), ("E3", 28)
+            ("C3", 24), ("C#3", 25), ("D3", 26), ("D#3", 27), ("E3", 28),
+            ("F3", 29), ("F#3", 30), ("G3", 31), ("G#3", 32), ("A3", 33)
         ]
     }
 

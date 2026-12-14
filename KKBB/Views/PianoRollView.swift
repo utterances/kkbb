@@ -16,6 +16,7 @@ struct PianoRollView: View {
     @Bindable var appState: AppState
     @State private var mouseHeldRootNote: UInt8?
     @State private var mouseHeldNotes: [UInt8] = []
+    @State private var mouseHeldKeyboardKeyCode: UInt16?
 
     // System highlight color, soft and non-fatiguing
     private var highlightColor: Color {
@@ -35,15 +36,35 @@ struct PianoRollView: View {
     }
 
     var body: some View {
+        Group {
+            if appState.pianoViewMode == .keyboard {
+                keyboardView
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+            } else {
+                pianoView
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+            }
+        }
+        .animation(.default, value: appState.pianoViewMode)
+        .animation(.default, value: appState.pianoRowMode)
+        .animation(.default, value: appState.keyboardRange)
+        .focusable(false)
+        .onDisappear {
+            releaseMouseHeldKeyboardKey()
+            releaseMouseHeldPianoKey()
+        }
+    }
+
+    private var pianoView: some View {
         GeometryReader { geometry in
             let baseNote = UInt8((appState.octave + 1) * 12)
-            let (whiteKeys, blackKeys) = generateKeys(baseNote: baseNote, mode: appState.mode)
+            let (whiteKeys, blackKeys) = generateKeys(baseNote: baseNote, rowMode: appState.pianoRowMode)
             let whiteCount = Swift.max(1, whiteKeys.count)
             let lastBlackKeyRightEdge = blackKeys.reduce(0.0) { maximum, key in
                 Swift.max(maximum, blackKeyBoundary(key: key) + 0.31)
             }
             let trailingBlackKeyPadding: CGFloat = 0.08
-            let visibleWidthInKeys = appState.mode == .pianoOneRow
+            let visibleWidthInKeys = appState.pianoRowMode == .one
                 ? lastBlackKeyRightEdge + trailingBlackKeyPadding
                 : CGFloat(whiteCount)
             let keyWidth = geometry.size.width / visibleWidthInKeys
@@ -112,6 +133,118 @@ struct PianoRollView: View {
         .focusable(false)
     }
 
+    private var keyboardView: some View {
+        GeometryReader { geometry in
+            let spacing: CGFloat = 6
+            let unit = max(10, min(
+                (geometry.size.width - 35) / CGFloat(ChromaticKeyboard.totalWidthUnits),
+                (geometry.size.height - 18) / 4
+            ))
+
+            VStack(alignment: .leading, spacing: spacing) {
+                ForEach(Array(ChromaticKeyboard.rows.enumerated()), id: \.offset) { _, keys in
+                    HStack(spacing: spacing) {
+                        ForEach(keys) { key in
+                            pianoKeyboardKeyView(
+                                key,
+                                width: CGFloat(ChromaticKeyboard.keyWidthUnits(for: key)) * unit - spacing,
+                                height: unit - spacing
+                            )
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        }
+        .focusable(false)
+    }
+
+    private func pianoKeyboardKeyView(_ key: ChromaticKey, width: CGFloat, height: CGFloat) -> some View {
+        let note = pianoNote(for: key)
+        let isBlack = note.map { [1, 3, 6, 8, 10].contains(Int($0) % 12) } ?? false
+        let isActive = note.map { appState.activeNotes.contains($0) } ?? false
+        let isRoot = note.map { appState.pressedRootNotes.contains($0) } ?? false
+        let textColor: Color = note == nil
+            ? Color.secondary.opacity(0.6)
+            : (isBlack || isActive ? .white.opacity(isActive ? 0.9 : 0.55) : .black)
+        let fill: Color = note == nil
+            ? .clear
+            : isActive ? Color.accentColor.opacity(isRoot ? 0.85 : 0.45)
+            : isBlack ? Color(nsColor: .darkGray) : Color.white.opacity(0.85)
+        let border: Color = note == nil ? Color.secondary.opacity(0.45) : Color.black.opacity(0.45)
+        let helpText = note.map {
+            "\(key.label): \(MIDIManager.noteName(for: $0))"
+        } ?? "\(key.label): unassigned"
+
+        return KeyCapView(
+            width: width,
+            height: height,
+            fill: fill,
+            border: border,
+            borderWidth: 0.5,
+            shadowColor: note == nil ? .clear : Color.black.opacity(0.2),
+            shadowRadius: note == nil ? 0 : 1,
+            keyLabel: key.label,
+            keyColor: textColor,
+            keyLabelWeight: isActive ? .semibold : .regular,
+            assignment: note.map {
+                let assignedChordID = appState.activeProfile.customKeyChords[$0]
+                let assignedChord = assignedChordID.flatMap { ChordType.find(by: $0) }
+                return KeyCapAssignment(
+                    label: KeyboardNoteLabel.format(MIDIManager.noteName(for: $0)),
+                    color: textColor,
+                    detail: assignedChord.flatMap {
+                        $0.id == "none" ? nil : Text($0.shortName)
+                            .foregroundStyle(textColor.opacity(0.7))
+                    }
+                )
+            },
+            assignmentWidth: height,
+            assignmentAlignment: key.keyCode == 56 ? .trailing : .leading
+        )
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    guard let note, (NSEvent.pressedMouseButtons & 1) != 0,
+                          mouseHeldKeyboardKeyCode == nil else { return }
+                    NSApp.keyWindow?.makeFirstResponder(nil)
+                    mouseHeldKeyboardKeyCode = key.keyCode
+                    pressPianoMouseNote(note)
+                }
+                .onEnded { _ in
+                    guard mouseHeldKeyboardKeyCode == key.keyCode else { return }
+                    releaseMouseHeldKeyboardKey()
+                }
+        )
+        .contextMenu {
+            if let note {
+                keyContextMenu(
+                    for: KeyDescriptor(
+                        id: note,
+                        noteNumber: note,
+                        noteName: MIDIManager.noteName(for: note),
+                        isBlack: isBlack,
+                        shortcut: key.label,
+                        whiteIndex: 0,
+                        octaveOffset: 0
+                    )
+                )
+            }
+        }
+        .help(helpText)
+    }
+
+    private func pianoNote(for key: ChromaticKey) -> UInt8? {
+        guard let semitone = appState.activeProfile.pianoSemitone(
+            for: key,
+            rowMode: appState.pianoRowMode,
+            range: appState.keyboardRange
+        ) else { return nil }
+        let note = (appState.octave + 1) * 12 + semitone
+        return (0...127).contains(note) ? UInt8(note) : nil
+    }
+
     @ViewBuilder
     private func whiteKeyView(
         key: KeyDescriptor,
@@ -145,8 +278,8 @@ struct PianoRollView: View {
                     .frame(height: blackHeight)
                 Spacer(minLength: 0)
                 if let shortcut = key.shortcut {
-                    Text(displayShortcut(shortcut))
-                        .font(.system(.title3, design: .rounded, weight: .bold))
+                    shortcutLabel(shortcut)
+                        .font(.system(.title3, design: .rounded, weight: isActive ? .bold : .regular))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(isActive ? (isRoot ? .white : .primary) : .secondary)
@@ -227,8 +360,8 @@ struct PianoRollView: View {
                 }
 
                 if let shortcut = key.shortcut {
-                    Text(displayShortcut(shortcut))
-                        .font(.system(.title3, design: .rounded, weight: .bold))
+                    shortcutLabel(shortcut)
+                        .font(.system(.title3, design: .rounded, weight: isActive ? .bold : .regular))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(isActive ? (isRoot ? Color.white : Color.white.opacity(0.9)) : Color.white.opacity(0.9))
@@ -256,6 +389,33 @@ struct PianoRollView: View {
 
     private func getChordNotes(root: UInt8) -> [UInt8] {
         appState.notesForRoot(root)
+    }
+
+    private func pressPianoMouseNote(_ note: UInt8) {
+        appState.pressedRootNotes.insert(note)
+        mouseHeldRootNote = note
+        let notes = getChordNotes(root: note)
+        mouseHeldNotes = notes
+        for note in notes {
+            triggerNoteOn(note, velocity: UInt8(appState.velocity))
+        }
+    }
+
+    private func releaseMouseHeldPianoKey() {
+        if let root = mouseHeldRootNote {
+            appState.pressedRootNotes.remove(root)
+        }
+        for note in mouseHeldNotes {
+            triggerNoteOff(note)
+        }
+        mouseHeldNotes.removeAll()
+        mouseHeldRootNote = nil
+    }
+
+    private func releaseMouseHeldKeyboardKey() {
+        guard mouseHeldKeyboardKeyCode != nil else { return }
+        mouseHeldKeyboardKeyCode = nil
+        releaseMouseHeldPianoKey()
     }
 
     private func handleDrag(
@@ -412,12 +572,12 @@ struct PianoRollView: View {
         }
     }
 
-    private func generateKeys(baseNote: UInt8, mode: KeyboardMode) -> (white: [KeyDescriptor], black: [KeyDescriptor]) {
+    private func generateKeys(baseNote: UInt8, rowMode: PianoRowMode) -> (white: [KeyDescriptor], black: [KeyDescriptor]) {
         var whites: [KeyDescriptor] = []
         var blacks: [KeyDescriptor] = []
 
-        let octaves = (mode == .pianoOneRow) ? 1 : 2
-        let shortcuts = shortcutsForMode(mode)
+        let octaves = rowMode == .one ? 1 : 2
+        let shortcuts = shortcutsForRowMode(rowMode)
 
         let noteNamesWhite = ["C", "D", "E", "F", "G", "A", "B"]
         let whiteOffsets = [0, 2, 4, 5, 7, 9, 11]
@@ -555,7 +715,7 @@ struct PianoRollView: View {
         )
         globalWhiteIndex += 1
 
-        if mode == .pianoOneRow {
+        if rowMode == .one {
             for (semitone, noteName, isBlack) in [
                 (17, "F", false), (18, "F#", true),
                 (19, "G", false), (20, "G#", true), (21, "A", false)
@@ -591,30 +751,72 @@ struct PianoRollView: View {
                     globalWhiteIndex += 1
                 }
             }
+        } else {
+            for (semitone, noteName, isBlack) in [
+                (29, "F", false), (30, "F#", true),
+                (31, "G", false), (32, "G#", true), (33, "A", false)
+            ] {
+                let note = UInt8(clamped: Int(baseNote) + semitone)
+                let shortcut = shortcuts[semitone]
+                if isBlack {
+                    let leftWhiteIndex = globalWhiteIndex - 1
+                    blacks.append(
+                        KeyDescriptor(
+                            id: note,
+                            noteNumber: note,
+                            noteName: "\(noteName)\(appState.octave + 2)",
+                            isBlack: true,
+                            shortcut: shortcut,
+                            whiteIndex: leftWhiteIndex,
+                            octaveOffset: 2,
+                            boundaryIndex: CGFloat(leftWhiteIndex + 1)
+                        )
+                    )
+                } else {
+                    whites.append(
+                        KeyDescriptor(
+                            id: note,
+                            noteNumber: note,
+                            noteName: "\(noteName)\(appState.octave + 2)",
+                            isBlack: false,
+                            shortcut: shortcut,
+                            whiteIndex: globalWhiteIndex,
+                            octaveOffset: 2
+                        )
+                    )
+                    globalWhiteIndex += 1
+                }
+            }
         }
 
         return (whites, blacks)
     }
 
-    private func shortcutsForMode(_ mode: KeyboardMode) -> [Int: String] {
-        let map = (mode == .pianoOneRow) ? appState.activeProfile.pianoOneRowNoteMap : appState.activeProfile.pianoTwoRowNoteMap
-        var dict: [Int: String] = [:]
-        for (char, semitone) in map {
-            if let existing = dict[semitone] {
-                let charIsAlnum = char.first?.isLetter == true || char.first?.isNumber == true
-                let existingIsAlnum = existing.first?.isLetter == true || existing.first?.isNumber == true
-                if !existingIsAlnum && charIsAlnum {
-                    dict[semitone] = char
-                }
-            } else {
-                dict[semitone] = char
-            }
-        }
-        return dict
+    private func shortcutsForRowMode(_ rowMode: PianoRowMode) -> [Int: String] {
+        appState.activeProfile.pianoShortcuts(
+            for: rowMode,
+            range: appState.keyboardRange
+        )
     }
 
     private func displayShortcut(_ shortcut: String) -> String {
-        shortcut == "return" ? "↩" : shortcut.uppercased()
+        switch shortcut {
+        case "return":
+            return "↩"
+        case "delete":
+            return "delete"
+        default:
+            return shortcut.uppercased()
+        }
+    }
+
+    @ViewBuilder
+    private func shortcutLabel(_ shortcut: String) -> some View {
+        if shortcut.lowercased() == "delete" {
+            Image(systemName: "delete.backward")
+        } else {
+            Text(displayShortcut(shortcut))
+        }
     }
 
     @ViewBuilder

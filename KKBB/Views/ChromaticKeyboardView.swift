@@ -29,6 +29,8 @@ struct ChromaticKeyboardView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
+        .animation(.default, value: appState.chromaticSystem)
+        .animation(.default, value: appState.keyboardRange)
         .focusable(false)
         .onDisappear {
             for keyCode in mouseKeys {
@@ -49,7 +51,7 @@ struct ChromaticKeyboardView: View {
                 for key in keys {
                     guard ChromaticKeyboard.isHighlightedOctave(
                         for: key, system: appState.chromaticSystem,
-                        position: appState.chromaticPosition, range: appState.chromaticRange
+                        position: appState.chromaticPosition, range: appState.keyboardRange
                     ) == true else { continue }
 
                     let rect = CGRect(
@@ -79,29 +81,29 @@ struct ChromaticKeyboardView: View {
                 }
             }
             // Filling after the stroke hides borders between neighboring keys.
-//            context.stroke(path, with: .color(.white.opacity(0.3)), lineWidth: 2)
-            context.fill(path, with: .color(.gray.opacity(0.7)))
+//            context.stroke(path, with: .color(Color(.darkGray)), lineWidth: 1)
+            context.fill(path, with: .color(.black))
         }
         .padding(-spacing)
         .allowsHitTesting(false)
     }
 
     private func keyView(_ key: ChromaticKey, width: CGFloat, height: CGFloat) -> some View {
-        let isPlayable = ChromaticKeyboard.isPlayable(key, range: appState.chromaticRange)
+        let isPlayable = ChromaticKeyboard.isPlayable(key, range: appState.keyboardRange)
         let isHiddenLabel = ChromaticKeyboard.alwaysUnassignedKeyCodes.contains(key.keyCode)
         let note = ChromaticKeyboard.note(for: key, system: appState.chromaticSystem,
                                           octave: appState.octave, transpose: appState.chromaticTranspose,
-                                          position: appState.chromaticPosition, range: appState.chromaticRange)
+                                          position: appState.chromaticPosition, range: appState.keyboardRange)
         let isBlack = note.map { ChromaticKeyboard.isBlackKey(for: $0, transpose: appState.chromaticTranspose) } ?? false
         let isActive = note.map { appState.activeNotes.contains($0) } ?? false
         let isRoot = note.map { appState.pressedRootNotes.contains($0) } ?? false
         let textColor: Color = !isPlayable ? Color.secondary.opacity(0.6) :
             note == nil ? Color.secondary.opacity(0.5) :
-        (isBlack || isActive) ? .white.opacity(0.5) : .black
+        (isBlack || isActive) ? .white.opacity(0.2) : .black
         let fill: Color = !isPlayable ? .clear :
-            note == nil ? Color.secondary.opacity(0.1) :
+            note == nil ? .secondary.opacity(0.1) :
             isActive ? Color.accentColor.opacity(isRoot ? 0.85 : 0.45) :
-            isBlack ? Color(nsColor: .darkGray) : Color.white.opacity(0.85)
+            isBlack ? Color(nsColor: .darkGray) : Color.gray
         let border: Color = !isPlayable ? Color.secondary.opacity(0.45) : Color.black.opacity(0.45)
         let shadowColor: Color = !isPlayable ? .clear : Color.black.opacity(0.2)
         let shadowRadius: CGFloat = !isPlayable ? 0 : 1
@@ -118,6 +120,7 @@ struct ChromaticKeyboardView: View {
             shadowRadius: shadowRadius,
             keyLabel: isHiddenLabel ? "" : key.label,
             keyColor: textColor,
+            keyLabelWeight: isActive ? .semibold : .regular,
             assignment: note.map {
                 KeyCapAssignment(
                     label: KeyboardNoteLabel.format(MIDIManager.noteName(for: $0)),

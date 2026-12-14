@@ -7,7 +7,7 @@ public enum ChromaticSystem: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
 }
 
-public enum ChromaticRange: String, Codable, CaseIterable, Identifiable {
+public enum KeyboardRange: String, Codable, CaseIterable, Identifiable {
     case regular = "Regular"
     case extended = "Extended"
 
@@ -50,7 +50,16 @@ public enum ChromaticKeyboard {
         rows.lazy.flatMap { $0 }.first { $0.keyCode == keyCode }
     }
 
-    public static func isPlayable(_ key: ChromaticKey, range: ChromaticRange = .extended) -> Bool {
+    public static func key(forLabel label: String) -> ChromaticKey? {
+        let normalized = label.lowercased()
+        return rows.lazy.flatMap { $0 }.first { $0.label.lowercased() == normalized }
+    }
+
+    public static func bindingLabel(for keyCode: UInt16) -> String? {
+        key(for: keyCode)?.label.lowercased()
+    }
+
+    public static func isPlayable(_ key: ChromaticKey, range: KeyboardRange = .extended) -> Bool {
         if alwaysUnassignedKeyCodes.contains(key.keyCode) {
             return false
         }
@@ -97,14 +106,14 @@ public enum ChromaticKeyboard {
     }
 
     static func isHighlightedOctave(for key: ChromaticKey, system: ChromaticSystem, position: Int,
-                                    range: ChromaticRange = .extended) -> Bool? {
+                                    range: KeyboardRange = .extended) -> Bool? {
         guard isPlayable(key, range: range),
               let offset = untransposedOffset(for: key, system: system, position: position) else { return nil }
         return ((offset % 24) + 24) % 24 < 12
     }
 
     public static func note(for key: ChromaticKey, system: ChromaticSystem, octave: Int,
-                            transpose: Int, position: Int, range: ChromaticRange = .extended) -> UInt8? {
+                            transpose: Int, position: Int, range: KeyboardRange = .extended) -> UInt8? {
         guard isPlayable(key, range: range),
               (0...6).contains(octave), transposeRange.contains(transpose),
               let offset = untransposedOffset(for: key, system: system, position: position) else { return nil }

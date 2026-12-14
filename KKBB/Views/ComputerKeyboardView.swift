@@ -276,6 +276,7 @@ struct ComputerKeyboardView: View {
                     shadowRadius: (isActive && !isConfigured && key.isConfigurable) ? 2 : 1,
                     keyLabel: key.label,
                     keyColor: keyTextColor(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive),
+                    keyLabelWeight: isActive ? .semibold : .regular,
                     assignment: keyAssignment(config, isActive: isActive),
                     secondaryLabel: key.secondaryLabel,
                     secondaryColor: Color.secondary.opacity(key.isConfigurable ? 0.8 : 0.4)
@@ -485,7 +486,11 @@ struct ComputerKeyboardView: View {
             let channelText = Text("C\(channel)").foregroundColor(isActive ? .white : .purple)
             detail = detail.map { $0 + Text(" ") + channelText } ?? channelText
         }
-        return KeyCapAssignment(label: label, color: color, detail: detail)
+        return KeyCapAssignment(
+            label: label,
+            color: color,
+            detail: detail
+        )
     }
 
     private func keyBackground(isConfigurable: Bool, isConfigured: Bool, isActive: Bool, accent: PadColorAccent? = nil) -> Color {

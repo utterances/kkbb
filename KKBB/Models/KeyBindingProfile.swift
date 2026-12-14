@@ -232,6 +232,66 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
         return isReadOnly
     }
 
+    public func pianoNoteMap(for rowMode: PianoRowMode) -> [String: Int] {
+        rowMode == .one ? pianoOneRowNoteMap : pianoTwoRowNoteMap
+    }
+
+    public func pianoSemitone(
+        for key: ChromaticKey,
+        rowMode: PianoRowMode,
+        range: KeyboardRange
+    ) -> Int? {
+        guard ChromaticKeyboard.isPlayable(key, range: range) else { return nil }
+        return pianoNoteMap(for: rowMode)[key.label.lowercased()]
+    }
+
+    public func pianoSemitone(
+        keyCode: UInt16,
+        charactersIgnoringModifiers: String?,
+        rowMode: PianoRowMode,
+        range: KeyboardRange
+    ) -> Int? {
+        if let key = ChromaticKeyboard.key(for: keyCode) {
+            return pianoSemitone(for: key, rowMode: rowMode, range: range)
+        }
+        let bindingLabel = charactersIgnoringModifiers?.lowercased().first.map(String.init)
+        return bindingLabel.flatMap { pianoNoteMap(for: rowMode)[$0] }
+    }
+
+    public func pianoShortcuts(
+        for rowMode: PianoRowMode,
+        range: KeyboardRange
+    ) -> [Int: String] {
+        var shortcuts: [Int: String] = [:]
+
+        for (bindingLabel, semitone) in pianoNoteMap(for: rowMode) {
+            if let key = ChromaticKeyboard.key(forLabel: bindingLabel),
+               !ChromaticKeyboard.isPlayable(key, range: range) {
+                continue
+            }
+
+            guard let existing = shortcuts[semitone] else {
+                shortcuts[semitone] = bindingLabel
+                continue
+            }
+
+            if pianoShortcutPriority(for: bindingLabel) < pianoShortcutPriority(for: existing) {
+                shortcuts[semitone] = bindingLabel
+            }
+        }
+
+        return shortcuts
+    }
+
+    private func pianoShortcutPriority(for bindingLabel: String) -> Int {
+        guard let key = ChromaticKeyboard.key(forLabel: bindingLabel) else {
+            return Int.max
+        }
+        let isAlphanumeric = bindingLabel.first?.isLetter == true
+            || bindingLabel.first?.isNumber == true
+        return key.row * 10 + (isAlphanumeric ? 0 : 1)
+    }
+
     public init(
         id: UUID = UUID(),
         name: String,
@@ -295,7 +355,10 @@ public struct KeyBindingProfile: Identifiable, Codable, Hashable {
             "g": 6, "b": 7, "h": 8, "n": 9, "j": 10, "m": 11,
             ",": 12, "q": 12, "2": 13, "w": 14, "3": 15, "e": 16,
             "r": 17, "5": 18, "t": 19, "6": 20, "y": 21, "7": 22,
-            "u": 23, "i": 24, "9": 25, "o": 26, "0": 27, "p": 28
+            "u": 23, "i": 24, "9": 25, "o": 26, "0": 27, "p": 28,
+            "[": 29, "]": 31, "\\": 33, "=": 30, "delete": 32,
+            ".": 14, "/": 16, "l": 13, ";": 15, "r shift": 17,
+            "return": 18
         ]
 
         let defaultCCs: [CCKeyBinding] = [

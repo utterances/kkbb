@@ -44,6 +44,7 @@ struct KeyCapView: View {
     let shadowRadius: CGFloat
     let keyLabel: String
     let keyColor: Color
+    let keyLabelWeight: Font.Weight
     let assignment: KeyCapAssignment?
     let assignmentWidth: CGFloat?
     let assignmentAlignment: Alignment
@@ -60,6 +61,7 @@ struct KeyCapView: View {
         shadowRadius: CGFloat,
         keyLabel: String,
         keyColor: Color,
+        keyLabelWeight: Font.Weight = .regular,
         assignment: KeyCapAssignment? = nil,
         assignmentWidth: CGFloat? = nil,
         assignmentAlignment: Alignment = .leading,
@@ -75,6 +77,7 @@ struct KeyCapView: View {
         self.shadowRadius = shadowRadius
         self.keyLabel = keyLabel
         self.keyColor = keyColor
+        self.keyLabelWeight = keyLabelWeight
         self.assignment = assignment
         self.assignmentWidth = assignmentWidth
         self.assignmentAlignment = assignmentAlignment
@@ -104,8 +107,8 @@ struct KeyCapView: View {
                         .frame(width: assignmentWidth ?? width, height: height)
                         .frame(width: width, height: height, alignment: assignmentAlignment)
 
-                    Text(keyLabel)
-                        .font(.subheadline)
+                    keyLabelView
+                        .font(.system(.subheadline, weight: keyLabelWeight))
                         .foregroundStyle(keyColor.opacity(0.5))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -122,8 +125,8 @@ struct KeyCapView: View {
                             .frame(width: width, height: height, alignment: .bottom)
                     }
                 } else {
-                    Text(keyLabel)
-                        .font(.system(.body, design: .rounded, weight: .semibold))
+                    keyLabelView
+                        .font(.system(.body, design: .rounded, weight: keyLabelWeight))
                         .foregroundStyle(keyColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.25)
@@ -144,6 +147,15 @@ struct KeyCapView: View {
                 }
             }
             .frame(width: width, height: height, alignment: .topLeading)
+        }
+    }
+
+    @ViewBuilder
+    private var keyLabelView: some View {
+        if keyLabel.lowercased() == "delete" {
+            Image(systemName: "delete.backward")
+        } else {
+            Text(keyLabel)
         }
     }
 }
