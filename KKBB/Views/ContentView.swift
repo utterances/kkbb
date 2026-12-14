@@ -26,6 +26,14 @@ struct ContentView: View {
         .sheet(isPresented: $appState.showSettingsModal) {
             SettingsView(appState: appState)
         }
+        .alert("System MIDI Sound Unavailable", isPresented: Binding(
+            get: { BuiltInSound.shared.errorMessage != nil },
+            set: { if !$0 { BuiltInSound.shared.errorMessage = nil } }
+        )) {
+            Button("OK") { BuiltInSound.shared.errorMessage = nil }
+        } message: {
+            Text(BuiltInSound.shared.errorMessage ?? "")
+        }
         .background {
             // Hidden button to catch Cmd+, shortcut
             Button("") {
@@ -38,6 +46,7 @@ struct ContentView: View {
         .onAppear {
             refreshDestinations()
             KeyboardMonitor.shared.start(with: appState)
+            BuiltInSound.shared.restorePreference()
             appState.applyWindowLevel()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                 NSApp.keyWindow?.makeFirstResponder(nil)
@@ -66,7 +75,7 @@ struct ContentView: View {
             let monitorHeight: CGFloat = appState.isMIDIMonitorExpanded ? 109 : 25
             return baseCompactHeight + monitorHeight
         case .full:
-            let baseFullHeight: CGFloat = (appState.mode == .drumGrid || appState.mode == .computerKeyboard) ? 406 : 346
+            let baseFullHeight: CGFloat = (appState.mode == .drumGrid || appState.mode == .computerKeyboard || appState.mode == .chromatic) ? 406 : 346
             let monitorHeight: CGFloat = appState.isMIDIMonitorExpanded ? 109 : 25
             return baseFullHeight + monitorHeight
         }
@@ -101,6 +110,11 @@ struct ContentView: View {
                     } else if appState.mode == .computerKeyboard {
                         ComputerKeyboardView(appState: appState)
                             .frame(minHeight: 180, maxHeight: .infinity)
+                    } else if appState.mode == .chromatic {
+                        ChromaticKeyboardView(appState: appState)
+                            .frame(minHeight: 150, maxHeight: .infinity)
+                        darkHDivider
+                        ChordPadsStripView(appState: appState)
                     } else {
                         PianoRollView(appState: appState)
                             .frame(minHeight: 120, maxHeight: .infinity)

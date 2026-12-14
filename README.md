@@ -12,9 +12,10 @@ A powerful, native macOS Virtual MIDI Keyboard and Performance Pad Controller th
 * **Instant CoreMIDI Virtual Source**: Publishes **"KKBB Virtual Output"** automatically. DAWs (Ableton Live, Logic Pro, Reaper, Bitwig Studio, FL Studio, GarageBand, etc.) detect it immediately without configuring IAC drivers.
 * **Hardware MIDI Routing**: Direct output selection for external hardware synths, USB-MIDI interfaces, and software endpoints.
 * **Polyphonic with OS Repeat Suppression**: Play chords fluidly while suppressing macOS key auto-repeat to avoid duplicate Note-On triggers.
-* **Four Performance Modes**:
-  * **1-Octave Piano Mode**: Fast, compact single-octave layout (C to C).
-  * **2-Octave Piano Mode**: Two full octaves plus top C with natural dual-row physical key ergonomics.
+* **Five Performance Modes**:
+  * **Piano: 1 row**: Compact piano layout with extended note access from the computer keyboard.
+  * **Piano: 2 row**: Two full octaves plus top C with natural dual-row physical key ergonomics.
+  * **Chromatic Accordion Mode**: Four rows of chromatic buttons in C or B system, with adjustable register, transpose, and middle-C position.
   * **4x4 Pad Grid Mode**: MPC-style performance pad layout with 7 independent banks (112 total pads) and cross-bank triggering.
   * **Computer Keyboard Mode**: Interactive visual computer keyboard (**MacBook 75%** & **Full 101-Key** layouts) with fully assignable notes, chords, commands, and CC triggers.
 * **Expressive Chord Engine**:
@@ -25,21 +26,22 @@ A powerful, native macOS Virtual MIDI Keyboard and Performance Pad Controller th
 * **Performance Control Strip**: Dedicated VEL (Velocity 1–127), PTCH (14-bit Pitch Bend with spring-return to center), and MOD (CC #1 Modulation friction wheel).
 * **Per-Pad & Per-Key MIDI Routing Overrides**: Route individual pads and computer keyboard keys to specific **MIDI Channels (1–16)** and **Output Destinations** (`KKBB Virtual Only` or specific external hardware/DAW endpoints) via right-click context menus, transforming KKBB into a multi-timbral master controller with hanging-note protection.
 * **One-Shot Trigger Mode**: 50 ms trigger pulse mode without sustain, ideal for samplers, drum machines, and grooveboxes.
+* **Optional Built-in Sound**: Use the System MIDI Sound button beside One-Shot to play through the macOS MIDI synthesizer while continuing to send MIDI to other apps and devices.
 * **Full Transport & MIDI CC Integration**: Assign pads to MIDI System Real-Time transport (`Start`, `Stop`, `Continue`), MMC SysEx, or arbitrary CC switches (Momentary, Toggle, Trigger).
-* **Zero Audio Overhead**: Pure CoreMIDI engine. No audio synthesis, no DSP bloat, and zero latency.
-* **Zero-bloat Approach**: Written in plain Swift using only core macOS components and libraries. The release version of the app is **smaller than 4 MB**, even the debug build takes up **less than 6 MB** of disk space, while the downloadable release ZIP is only 1MB (yes, it *is* that small). The memory consumption remains well within a **60 MB** limit even under heavy use. The app will automatically clean up orphaned virtual MIDI ports when it is quit.
+* **MIDI-Only Mode**: Built-in sound is optional; when disabled, KKBB sends MIDI without running an audio engine.
+* **Zero-bloat Approach**: Written in plain Swift using only core macOS components and libraries. The release version of the app is **smaller than 4 MB**, even the debug build takes up **less than 6 MB** of disk space, while the downloadable release ZIP is only 1MB (yes, it *is* that small). Built-in sound may increase memory use. The app will automatically clean up orphaned virtual MIDI ports when it is quit.
 
 ---
 
 ## Screenshots
 
-#### 1-Octave Piano Roll
+#### Piano: 1 row
 
-![1-Octave Screen](screenshots/Screenshot%202026-09-18%20at%2015.32.34.png)
+![Piano: 1 row](screenshots/Screenshot%202026-09-18%20at%2015.32.34.png)
 
-#### 2-Octave Piano Roll
+#### Piano: 2 row
 
-![2-Octave Screen](screenshots/Screenshot%202026-09-18%20at%2015.33.03.png)
+![Piano: 2 row](screenshots/Screenshot%202026-09-18%20at%2015.33.03.png)
 
 #### 4x4 Pad Grid
 
@@ -85,7 +87,7 @@ A powerful, native macOS Virtual MIDI Keyboard and Performance Pad Controller th
 
 ## Performance Modes
 
-### 1. Piano Roll Modes (1-Octave & 2-Octave)
+### 1. Piano Roll Modes (Piano: 1 row & Piano: 2 row)
 * **Visual Piano Keys**: Full white and black piano layout styled in macOS system grays.
 * **Vertical Velocity Scaling**: Clicking/dragging with the mouse scales MIDI note velocity linearly from 1 (top of key) to 127 (bottom of key).
 * **Glissando Drag**: Click and sweep across keys for smooth multi-note sweeps.
@@ -120,12 +122,20 @@ A powerful, native macOS Virtual MIDI Keyboard and Performance Pad Controller th
 * **Proportionally Scaled Design**: Geometry automatically scales smoothly to fit the compact window footprint without requiring huge screen real estate or horizontal scrollbars.
 * **Passive vs. Configurable Keys**:
   * **Dimmed Modifiers**: Non-configurable system keys (`Cmd`, `Ctrl`, `Opt`, `Fn`, `Caps Lock`) are rendered with soft, passive opacity (~18–40%).
-  * **Prominent Performance Keys**: Configurable keys feature crisp styling and badges showing Root Note, Chord voicing, MIDI Command, or CC controller.
+  * **Prominent Performance Keys**: Assigned keys center the note, MIDI command, or CC label, with the physical key in the top-left corner and chord and channel details below. Unassigned keys center the physical key label; arrow keys retain their compact layout.
 * **Instant Mouse Drag & Visual Feedback**:
   * Mouse clicks on keys trigger Note-On / CC immediately on mouse down, sustain while held, and release on mouse up.
   * Configured keys illuminate in accent blue on physical key presses, mouse clicks, or when locked in CC Toggle mode.
   * Unassigned configurable keys glow with an accent blue border stroke and no MIDI output, giving instant visual feedback for international keyboard layouts.
 * **Right-Click Assignment**: Right-click any configurable key to assign Root Note & Octave, Voicing (14 chords, 20 Bitwig scales), MIDI Real-Time/MMC commands, MIDI CC triggers, or **MIDI Channel & Output Destination Overrides** for the active layer, with a "Copy from Base Layer" option. Displays subtle channel badges (`C10`) directly on keycaps.
+
+### Chromatic Accordion Mode
+* **Button labels**: Each playable button centers its note and shows the physical key in the top-left corner. Out-of-range buttons center the physical key instead.
+* **Four keyboard rows**: The number row (`1` through `=` plus Delete), QWERTY row (`Q` through `\`), home row (`A` through `'` plus Return), and bottom row (`Z` through `/` plus right Shift) play chromatic accordion buttons. Keys are identified by their physical positions; the displayed labels follow an ANSI keyboard. Right Shift also remains a modifier for other keys and shortcuts.
+* **C and B systems**: Choose the system in the top bar. Notes rise by three semitones from left to right within each row. The number row repeats the bottom row two keys to the right (for example, `B` and `7` play the same note). At the default register and zero transpose, the C-system chromatic scale from C4 is `V`, `G`, `Y`, `B`/`7`, `H`, `U`, `N`/`8`, `J`, `I`, `M`/`9`, `K`, `O`. The B system reverses the order of the three primary button rows: its scale from C4 is `Y`, `G`, `V`, `U`, `H`, `B`/`7`, `I`, `J`, `N`/`8`, `O`, `K`, `M`.
+* **On-screen keyboard**: Keycap colors follow the untransposed notes and remain fixed when transposing. Each key shows its computer key and sounding note; bottom-row keys that play C without transpose remain underlined. Click and hold a key to play it.
+* **Shift the layout**: Use the octave bar or Up/Down for octave shifts, and the Transpose buttons or Option-Up/Down for semitone shifts (−12 to +12). The **C4 position** arrows move the layout left or right by one key column (−5 to +5); each column is three semitones. At the default register and zero transpose, `V`/`6` is C4 in C system and `Y` is C4 in B system. Changing register or transpose can move C4 out of view. System, transpose, and position are saved with layouts.
+* **Performance**: Chord pads, velocity, sustain, one-shot mode, MIDI routing, and Panic work as in the piano modes. Changing the system, register, transpose, or position releases held accordion notes.
 
 ### 4. Live MIDI Event Monitor & Status Strip
 * **Hardware Activity LEDs**: 4 color-coded real-time indicators with momentary glow pulses for physical monitoring:
@@ -187,12 +197,14 @@ Positioned directly below the piano roll, these 12 pads provide instant chord ha
 | **Velocity +10** | `Shift` + `→` | Increases fixed keyboard velocity by 10 |
 | **Sustain Pedal** | `Space` *(piano modes)* | CC #64 Sustain momentary trigger (unless Space is assigned to a pad) |
 | **Chord Pads 1–12** | `F1`–`F12` | Toggle Chord Voicing / Scale Pads 1–12 |
-| **New Layout** | `⌘` + `N` | Clears all custom pad and keyboard key assignments |
+| **New Layout** | `⌘` + `N` | Clears custom pad and keyboard key assignments and resets chromatic accordion settings |
 | **Open Layout…** | `⌘` + `O` | Opens `.kkbb` or `.json` file picker |
 | **Save Layout** | `⌘` + `S` | Saves layout in place (prompts Save As if new) |
 | **Save Layout As…** | `⇧` + `⌘` + `S` | Saves layout to a new `.kkbb` file |
 | **Settings** | `⌘` + `,` | Opens Settings & Profiles modal |
 | **Panic** | `⌘` + `.` | All Notes Off & Sound Reset |
+
+In Chromatic Accordion mode, `/` is a playable key instead of an octave shortcut; use the arrow keys or octave bar to change octaves.
 
 ---
 
@@ -327,13 +339,13 @@ KKBB features an intermediate pipeline separating note triggers and controllers 
                      ▼ (Conforms to MIDIEventReceiver)
                [MIDIManager]
                      │
-        ┌────────────┴──────────────────────────┐
-        ▼                                       ▼
- [Virtual CoreMIDI Source]           [Hardware / DAW Endpoints]
-   "KKBB Virtual Output"              (USB Synths, Interfaces, IAC)
+        ┌────────────┼──────────────────────────┐
+        ▼            ▼                          ▼
+ [Virtual Source] [Optional DLS Synth]   [Hardware / DAW Endpoints]
 ```
 
 * **CoreMIDI Virtual Source**: The `"KKBB Virtual Output"` port automatically appears in any DAW MIDI input list without manual configuration.
+* **Built-in Sound**: Turn on System MIDI Sound beside One-Shot to hear the macOS MIDI synthesizer through the system audio output. This does not disable MIDI output; turn it off when monitoring an external instrument to avoid doubled audio.
 * **Clean State Transitions**: Switching modes, banks, or octave clears stuck notes, with an instant `Panic` button available via `Cmd + .` or top-bar control.
 
 ---

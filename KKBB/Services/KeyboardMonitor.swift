@@ -8,11 +8,34 @@ public final class KeyboardMonitor {
     private var localMonitor: Any?
     private var hotKeyModeToken: UnsafeMutableRawPointer?
     private var pressedKeyToNotes: [UInt16: [UInt8]] = [:]
-    private var pressedKeyToCC: [UInt16: CCKeyBinding] = [:]
+    private struct ActiveKeyboardCC {
+        let binding: CCKeyBinding
+        let channel: Int
+        let destinationUID: Int32?
+    }
+
+    private var pressedKeyToCC: [UInt16: ActiveKeyboardCC] = [:]
     private var activeCCToggleStates: [UUID: Bool] = [:]
     public var keyCaptureHandler: ((NSEvent) -> Bool)?
     private weak var appState: AppState?
     private let pipeline = MIDIPipeline.shared
+
+    private struct ChromaticTrigger {
+        let token: UUID
+        let root: UInt8
+        let notes: [UInt8]
+        let channel: Int
+        let destinationUID: Int32?
+        let oneShot: Bool
+    }
+
+    private enum ChromaticInput: Hashable {
+        case keyboard(UInt16)
+        case mouse(UInt16)
+    }
+
+    private var chromaticTriggers: [ChromaticInput: ChromaticTrigger] = [:]
+    private var chromaticModifiers = ChromaticModifierTracker()
 
     private init() {}
 
@@ -81,10 +104,36 @@ public final class KeyboardMonitor {
 
         // 1. Update physical modifiers tracking
         if event.type == .flagsChanged {
+            if let pressed = chromaticModifiers.update(keyCode: event.keyCode,
+                                                       modifierFlags: event.modifierFlags.rawValue) {
+                let input = ChromaticInput.keyboard(event.keyCode)
+                if !pressed {
+                    if appState.mode == .chromatic {
+                        releaseChromaticInput(input)
+                    } else {
+                        releasePianoModifier(keyCode: event.keyCode)
+                    }
+                } else if appState.mode == .chromatic && canPlayPhysicalModifier(event) {
+                    pressChromaticInput(input, keyCode: event.keyCode)
+                } else if appState.mode == .piano && canPlayPhysicalModifier(event) {
+                    pressPianoModifier(keyCode: event.keyCode)
+                }
+            }
             DispatchQueue.main.async {
                 appState.activePhysicalModifiers = event.modifierFlags
             }
             return false
+        }
+
+        let chromaticInput = ChromaticInput.keyboard(event.keyCode)
+        if event.type == .keyUp, chromaticTriggers[chromaticInput] != nil {
+            releaseChromaticInput(chromaticInput)
+            return true
+        }
+        if event.type == .keyUp, let cc = pressedKeyToCC.removeValue(forKey: event.keyCode) {
+            pipeline.sendCC(controller: cc.binding.controller, value: 0,
+                            channel: cc.channel, destinationUID: cc.destinationUID)
+            return true
         }
 
         // 2. Interactive Key Recording (Modal Sheet)
@@ -134,10 +183,31 @@ public final class KeyboardMonitor {
                 return true
             }
 
+            if appState.mode == .chromatic {
+                if event.modifierFlags.contains(.command) {
+                    return false
+                }
+                if let key = ChromaticKeyboard.key(for: event.keyCode) {
+                    if ChromaticKeyboard.isPlayable(key, range: appState.keyboardRange) {
+                        if !event.isARepeat {
+                            pressChromaticInput(.keyboard(event.keyCode), keyCode: event.keyCode)
+                        }
+                        return true
+                    }
+                    if ChromaticKeyboard.extendedOnlyKeyCodes.contains(key.keyCode) {
+                        return true
+                    }
+                }
+            }
+
             // Check for Arrow keys (Octave: Up/Down, Velocity: Left/Right)
             switch event.keyCode {
             case 126: // Up Arrow -> Octave +1
                 DispatchQueue.main.async {
+                    if appState.mode == .chromatic && event.modifierFlags.contains(.option) {
+                        appState.chromaticTranspose = Swift.min(ChromaticKeyboard.transposeRange.upperBound, appState.chromaticTranspose + 1)
+                        return
+                    }
                     if appState.octave < 6 {
                         appState.octave += 1
                     }
@@ -145,6 +215,10 @@ public final class KeyboardMonitor {
                 return true
             case 125: // Down Arrow -> Octave -1
                 DispatchQueue.main.async {
+                    if appState.mode == .chromatic && event.modifierFlags.contains(.option) {
+                        appState.chromaticTranspose = Swift.max(ChromaticKeyboard.transposeRange.lowerBound, appState.chromaticTranspose - 1)
+                        return
+                    }
                     if appState.octave > 0 {
                         appState.octave -= 1
                     }
@@ -177,12 +251,22 @@ public final class KeyboardMonitor {
                 }
                 return true
             } else if directChar == "/" || rawChar == "/" {
-                DispatchQueue.main.async {
-                    if appState.octave > 0 {
-                        appState.octave -= 1
+                let slashIsPianoBinding = appState.mode == .piano
+                    && appState.pianoRowMode == .two
+                    && appState.activeProfile.pianoSemitone(
+                        keyCode: event.keyCode,
+                        charactersIgnoringModifiers: rawChar,
+                        rowMode: appState.pianoRowMode,
+                        range: appState.keyboardRange
+                    ) != nil
+                if !slashIsPianoBinding {
+                    DispatchQueue.main.async {
+                        if appState.octave > 0 {
+                            appState.octave -= 1
+                        }
                     }
+                    return true
                 }
-                return true
             }
 
             // Suppress OS key repeat
@@ -273,7 +357,7 @@ public final class KeyboardMonitor {
 
                 switch ccBinding.mode {
                 case .momentary:
-                    pressedKeyToCC[event.keyCode] = ccBinding
+                    pressedKeyToCC[event.keyCode] = ActiveKeyboardCC(binding: ccBinding, channel: channel, destinationUID: destUID)
                     pipeline.sendCC(controller: ccBinding.controller, value: ccBinding.value, channel: channel, destinationUID: destUID)
                 case .trigger:
                     pipeline.sendCC(controller: ccBinding.controller, value: ccBinding.value, channel: channel, destinationUID: destUID)
@@ -292,39 +376,22 @@ public final class KeyboardMonitor {
                 return true
             }
 
-            guard let rootNote = resolveNote(for: event, mode: appState.mode, octave: appState.octave, profile: appState.activeProfile) else {
-                return false
+            guard let rootNote = resolveNote(
+                for: event,
+                mode: appState.mode,
+                rowMode: appState.pianoRowMode,
+                range: appState.keyboardRange,
+                octave: appState.octave,
+                profile: appState.activeProfile
+            ) else {
+                let isPianoMode = appState.mode == .piano
+                let hasSystemShortcutModifier = event.modifierFlags.contains(.command)
+                    || event.modifierFlags.contains(.control)
+                    || event.modifierFlags.contains(.option)
+                return isPianoMode && !hasSystemShortcutModifier
             }
 
-            let notesToPlay = appState.notesForRoot(rootNote)
-
-            pressedKeyToNotes[event.keyCode] = notesToPlay
-            let velocity = UInt8(appState.velocity)
-            let channel = appState.channel
-            let destUID = appState.selectedDestinationUID
-
-            for n in notesToPlay {
-                pipeline.sendNoteOn(note: n, velocity: velocity, channel: channel, destinationUID: destUID)
-            }
-
-            DispatchQueue.main.async {
-                appState.pressedRootNotes.insert(rootNote)
-                for n in notesToPlay {
-                    appState.activeNotes.insert(n)
-                }
-            }
-
-            if appState.isOneShotMode {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self, weak appState] in
-                    guard let self = self, let appState = appState else { return }
-                    for n in notesToPlay {
-                        self.pipeline.sendNoteOff(note: n, channel: channel, destinationUID: destUID)
-                        appState.activeNotes.remove(n)
-                    }
-                    appState.pressedRootNotes.remove(rootNote)
-                }
-            }
-            return true
+            return pressPianoKey(keyCode: event.keyCode, rootNote: rootNote)
 
         } else if event.type == .keyUp {
             if appState.mode == .computerKeyboard {
@@ -367,39 +434,15 @@ public final class KeyboardMonitor {
                 }
             }
 
-            // Check if this key was triggering a momentary CC
-            if let ccBinding = pressedKeyToCC.removeValue(forKey: event.keyCode) {
-                if ccBinding.mode == .momentary {
-                    let channel = appState.channel
-                    let destUID = appState.selectedDestinationUID
-                    pipeline.sendCC(controller: ccBinding.controller, value: 0, channel: channel, destinationUID: destUID)
-                    return true
-                }
-            }
-
-            // Check if this key was playing notes
-            guard let notes = pressedKeyToNotes.removeValue(forKey: event.keyCode) else {
-                return false
-            }
-
-            if !appState.isOneShotMode {
-                let channel = appState.channel
-                let destUID = appState.selectedDestinationUID
-                for n in notes {
-                    pipeline.sendNoteOff(note: n, channel: channel, destinationUID: destUID)
-                }
-
-                let releasedRoot = resolveNote(for: event, mode: appState.mode, octave: appState.octave, profile: appState.activeProfile)
-                DispatchQueue.main.async {
-                    for n in notes {
-                        appState.activeNotes.remove(n)
-                    }
-                    if let root = releasedRoot {
-                        appState.pressedRootNotes.remove(root)
-                    }
-                }
-            }
-            return true
+            let releasedRoot = resolveNote(
+                for: event,
+                mode: appState.mode,
+                rowMode: appState.pianoRowMode,
+                range: appState.keyboardRange,
+                octave: appState.octave,
+                profile: appState.activeProfile
+            )
+            return releasePianoKey(keyCode: event.keyCode, rootNote: releasedRoot)
         }
 
         return false
@@ -407,15 +450,22 @@ public final class KeyboardMonitor {
 
     public func allNotesOff() {
         guard let appState = appState else { return }
+        releaseChromaticNotes()
+        chromaticModifiers.reset()
         for notes in pressedKeyToNotes.values {
             for note in notes {
                 pipeline.sendNoteOff(note: note, channel: appState.channel, destinationUID: appState.selectedDestinationUID)
             }
         }
         pressedKeyToNotes.removeAll()
+        for cc in pressedKeyToCC.values {
+            pipeline.sendCC(controller: cc.binding.controller, value: 0,
+                            channel: cc.channel, destinationUID: cc.destinationUID)
+        }
         pressedKeyToCC.removeAll()
         activeCCToggleStates.removeAll()
         pipeline.allNotesOff(channel: appState.channel, destinationUID: appState.selectedDestinationUID)
+        BuiltInSound.shared.silence()
         DispatchQueue.main.async {
             appState.activeNotes.removeAll()
             appState.pressedRootNotes.removeAll()
@@ -425,30 +475,212 @@ public final class KeyboardMonitor {
         }
     }
 
-    private func resolveNote(for event: NSEvent, mode: KeyboardMode, octave: Int, profile: KeyBindingProfile) -> UInt8? {
-        guard let charStr = event.charactersIgnoringModifiers?.lowercased(),
-              let char = charStr.first else {
-            return nil
-        }
-        let keyString = String(char)
+    public func pressChromaticKey(_ keyCode: UInt16) {
+        pressChromaticInput(.mouse(keyCode), keyCode: keyCode)
+    }
 
+    public func releaseChromaticKey(_ keyCode: UInt16) {
+        releaseChromaticInput(.mouse(keyCode))
+    }
+
+    private func pressChromaticInput(_ input: ChromaticInput, keyCode: UInt16) {
+        guard let appState, appState.mode == .chromatic,
+              chromaticTriggers[input] == nil,
+              let key = ChromaticKeyboard.key(for: keyCode),
+              let root = ChromaticKeyboard.note(for: key, system: appState.chromaticSystem,
+                                                 octave: appState.octave,
+                                                 transpose: appState.chromaticTranspose,
+                                                 position: appState.chromaticPosition,
+                                                 range: appState.keyboardRange) else { return }
+
+        let trigger = ChromaticTrigger(token: UUID(), root: root, notes: appState.notesForRoot(root),
+                                       channel: appState.channel, destinationUID: appState.selectedDestinationUID,
+                                       oneShot: appState.isOneShotMode)
+        for note in trigger.notes {
+            let alreadyPlaying = chromaticTriggers.values.contains {
+                $0.channel == trigger.channel && $0.destinationUID == trigger.destinationUID && $0.notes.contains(note)
+            }
+            if !alreadyPlaying {
+                pipeline.sendNoteOn(note: note, velocity: UInt8(appState.velocity),
+                                    channel: trigger.channel, destinationUID: trigger.destinationUID)
+            }
+            appState.activeNotes.insert(note)
+        }
+        chromaticTriggers[input] = trigger
+        appState.pressedRootNotes.insert(root)
+
+        if trigger.oneShot {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                guard let self, self.chromaticTriggers[input]?.token == trigger.token else { return }
+                self.releaseChromaticInput(input, force: true)
+            }
+        }
+    }
+
+    private func releaseChromaticInput(_ input: ChromaticInput, force: Bool = false) {
+        guard let trigger = chromaticTriggers[input], force || !trigger.oneShot else { return }
+        chromaticTriggers.removeValue(forKey: input)
+        for note in trigger.notes {
+            let stillPlayingOnRoute = chromaticTriggers.values.contains {
+                $0.channel == trigger.channel && $0.destinationUID == trigger.destinationUID && $0.notes.contains(note)
+            }
+            if !stillPlayingOnRoute {
+                pipeline.sendNoteOff(note: note, channel: trigger.channel, destinationUID: trigger.destinationUID)
+            }
+            if !chromaticTriggers.values.contains(where: { $0.notes.contains(note) }) {
+                appState?.activeNotes.remove(note)
+            }
+        }
+        if !chromaticTriggers.values.contains(where: { $0.root == trigger.root }) {
+            appState?.pressedRootNotes.remove(trigger.root)
+        }
+    }
+
+    public func releaseChromaticNotes() {
+        for input in Array(chromaticTriggers.keys) {
+            releaseChromaticInput(input, force: true)
+        }
+    }
+
+    private func canPlayPhysicalModifier(_ event: NSEvent) -> Bool {
+        guard NSApp.isActive, keyCaptureHandler == nil, !event.modifierFlags.contains(.command),
+              !NSApp.windows.contains(where: { $0.isSheet || $0.attachedSheet != nil }) else {
+            return false
+        }
+        if let responder = event.window?.firstResponder ?? NSApp.keyWindow?.firstResponder,
+           responder is NSText || responder is NSTextView || responder is NSTextField {
+            return false
+        }
+        return true
+    }
+
+    private func resolveNote(
+        for event: NSEvent,
+        mode: KeyboardMode,
+        rowMode: PianoRowMode,
+        range: KeyboardRange,
+        octave: Int,
+        profile: KeyBindingProfile
+    ) -> UInt8? {
+        resolveNote(
+            keyCode: event.keyCode,
+            charactersIgnoringModifiers: event.charactersIgnoringModifiers,
+            mode: mode,
+            rowMode: rowMode,
+            range: range,
+            octave: octave,
+            profile: profile
+        )
+    }
+
+    private func resolveNote(
+        keyCode: UInt16,
+        charactersIgnoringModifiers: String?,
+        mode: KeyboardMode,
+        rowMode: PianoRowMode,
+        range: KeyboardRange,
+        octave: Int,
+        profile: KeyBindingProfile
+    ) -> UInt8? {
         let baseNote = UInt8((octave + 1) * 12) // Octave 3 -> Note 48 (C3)
 
         switch mode {
-        case .oneOctave:
-            if let semitone = profile.oneOctaveNoteMap[keyString] {
+        case .piano:
+            if let semitone = profile.pianoSemitone(
+                keyCode: keyCode,
+                charactersIgnoringModifiers: charactersIgnoringModifiers,
+                rowMode: rowMode,
+                range: range
+            ) {
                 let finalNote = Int(baseNote) + semitone
                 return (0...127).contains(finalNote) ? UInt8(finalNote) : nil
             }
-        case .twoOctaves:
-            if let semitone = profile.twoOctaveNoteMap[keyString] {
-                let finalNote = Int(baseNote) + semitone
-                return (0...127).contains(finalNote) ? UInt8(finalNote) : nil
-            }
-        case .drumGrid, .computerKeyboard:
+        case .drumGrid, .computerKeyboard, .chromatic:
             return nil
         }
         return nil
+    }
+
+    private func pressPianoModifier(keyCode: UInt16) {
+        guard let appState,
+              let rootNote = resolveNote(
+                keyCode: keyCode,
+                charactersIgnoringModifiers: nil,
+                mode: appState.mode,
+                rowMode: appState.pianoRowMode,
+                range: appState.keyboardRange,
+                octave: appState.octave,
+                profile: appState.activeProfile
+              ) else { return }
+        pressPianoKey(keyCode: keyCode, rootNote: rootNote)
+    }
+
+    @discardableResult
+    private func pressPianoKey(keyCode: UInt16, rootNote: UInt8) -> Bool {
+        guard let appState, pressedKeyToNotes[keyCode] == nil else { return false }
+
+        let notesToPlay = appState.notesForRoot(rootNote)
+        let velocity = UInt8(appState.velocity)
+        let channel = appState.channel
+        let destinationUID = appState.selectedDestinationUID
+        pressedKeyToNotes[keyCode] = notesToPlay
+
+        for note in notesToPlay {
+            pipeline.sendNoteOn(note: note, velocity: velocity, channel: channel, destinationUID: destinationUID)
+        }
+        DispatchQueue.main.async {
+            appState.pressedRootNotes.insert(rootNote)
+            appState.activeNotes.formUnion(notesToPlay)
+        }
+
+        if appState.isOneShotMode {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self, weak appState] in
+                guard let self, let appState else { return }
+                for note in notesToPlay {
+                    self.pipeline.sendNoteOff(note: note, channel: channel, destinationUID: destinationUID)
+                    appState.activeNotes.remove(note)
+                }
+                appState.pressedRootNotes.remove(rootNote)
+            }
+        }
+        return true
+    }
+
+    private func releasePianoModifier(keyCode: UInt16) {
+        guard let appState else { return }
+        let rootNote = resolveNote(
+            keyCode: keyCode,
+            charactersIgnoringModifiers: nil,
+            mode: appState.mode,
+            rowMode: appState.pianoRowMode,
+            range: appState.keyboardRange,
+            octave: appState.octave,
+            profile: appState.activeProfile
+        )
+        releasePianoKey(keyCode: keyCode, rootNote: rootNote)
+    }
+
+    @discardableResult
+    private func releasePianoKey(keyCode: UInt16, rootNote: UInt8?) -> Bool {
+        guard let appState, let notes = pressedKeyToNotes.removeValue(forKey: keyCode) else {
+            return false
+        }
+        guard !appState.isOneShotMode else { return true }
+
+        for note in notes {
+            pipeline.sendNoteOff(
+                note: note,
+                channel: appState.channel,
+                destinationUID: appState.selectedDestinationUID
+            )
+        }
+        DispatchQueue.main.async {
+            appState.activeNotes.subtract(notes)
+            if let rootNote {
+                appState.pressedRootNotes.remove(rootNote)
+            }
+        }
+        return true
     }
 
     private func matchesKey(keyChar: String, event: NSEvent) -> Bool {

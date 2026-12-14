@@ -3,89 +3,21 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		10000001 /* KKBBApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000001 /* KKBBApp.swift */; };
-		10000002 /* KeyboardMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000002 /* KeyboardMode.swift */; };
-		10000003 /* PianoKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000003 /* PianoKey.swift */; };
-		10000004 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000004 /* AppState.swift */; };
-		10000005 /* MIDIManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000005 /* MIDIManager.swift */; };
-		10000006 /* KeyboardMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000006 /* KeyboardMonitor.swift */; };
-		10000007 /* TopBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000007 /* TopBarView.swift */; };
-		10000008 /* PianoRollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000008 /* PianoRollView.swift */; };
-		10000009 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000009 /* ContentView.swift */; };
-		10000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20000010 /* Assets.xcassets */; };
 		10000011 /* CoreMIDI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20000011 /* CoreMIDI.framework */; };
-		10000012 /* MIDIEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000012 /* MIDIEvent.swift */; };
-		10000013 /* MIDIProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000013 /* MIDIProcessor.swift */; };
-		10000014 /* MIDIPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000014 /* MIDIPipeline.swift */; };
-		10000015 /* KeyBindingProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000015 /* KeyBindingProfile.swift */; };
-		10000016 /* PitchModWheelsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000016 /* PitchModWheelsView.swift */; };
-		10000017 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000017 /* SettingsView.swift */; };
-		10000018 /* OctaveBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000018 /* OctaveBarView.swift */; };
-		10000019 /* RotaryKnobView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000019 /* RotaryKnobView.swift */; };
-		10000020 /* KnobsStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000020 /* KnobsStripView.swift */; };
-		10000021 /* ChordType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000021 /* ChordType.swift */; };
-		10000022 /* ChordPadsStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000022 /* ChordPadsStripView.swift */; };
-		10000023 /* DrumPadConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000023 /* DrumPadConfig.swift */; };
-		10000024 /* DrumPadGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000024 /* DrumPadGridView.swift */; };
-		10000025 /* MIDICommandType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000025 /* MIDICommandType.swift */; };
-		10000026 /* DrumPadCCConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000026 /* DrumPadCCConfig.swift */; };
-		10000027 /* KKBBLayoutBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000027 /* KKBBLayoutBundle.swift */; };
-		10000028 /* LayoutDocumentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000028 /* LayoutDocumentManager.swift */; };
-		10000029 /* ComputerKeyboardType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000029 /* ComputerKeyboardType.swift */; };
-		10000030 /* ComputerKeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000030 /* ComputerKeyboardView.swift */; };
-		10000031 /* ComputerKeyboardLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000031 /* ComputerKeyboardLayer.swift */; };
-		10000032 /* PadColorAccent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000032 /* PadColorAccent.swift */; };
-		10000033 /* MIDILogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000033 /* MIDILogEntry.swift */; };
-		10000034 /* MIDIMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000034 /* MIDIMonitorService.swift */; };
-		10000035 /* MIDIEventMonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000035 /* MIDIEventMonitorView.swift */; };
-		10000036 /* AppWindowState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000036 /* AppWindowState.swift */; };
-		10000037 /* MicroHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000037 /* MicroHUDView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		20000000 /* KKBB.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KKBB.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		20000001 /* KKBBApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KKBBApp.swift; sourceTree = "<group>"; };
-		20000002 /* KeyboardMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardMode.swift; sourceTree = "<group>"; };
-		20000003 /* PianoKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoKey.swift; sourceTree = "<group>"; };
-		20000004 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
-		20000005 /* MIDIManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIManager.swift; sourceTree = "<group>"; };
-		20000006 /* KeyboardMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardMonitor.swift; sourceTree = "<group>"; };
-		20000007 /* TopBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopBarView.swift; sourceTree = "<group>"; };
-		20000008 /* PianoRollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoRollView.swift; sourceTree = "<group>"; };
-		20000009 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		20000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		20000011 /* CoreMIDI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMIDI.framework; path = System/Library/Frameworks/CoreMIDI.framework; sourceTree = SDKROOT; };
-		20000012 /* MIDIEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIEvent.swift; sourceTree = "<group>"; };
-		20000013 /* MIDIProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIProcessor.swift; sourceTree = "<group>"; };
-		20000014 /* MIDIPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIPipeline.swift; sourceTree = "<group>"; };
-		20000015 /* KeyBindingProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyBindingProfile.swift; sourceTree = "<group>"; };
-		20000016 /* PitchModWheelsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchModWheelsView.swift; sourceTree = "<group>"; };
-		20000017 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		20000018 /* OctaveBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OctaveBarView.swift; sourceTree = "<group>"; };
-		20000019 /* RotaryKnobView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotaryKnobView.swift; sourceTree = "<group>"; };
-		20000020 /* KnobsStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnobsStripView.swift; sourceTree = "<group>"; };
-		20000021 /* ChordType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordType.swift; sourceTree = "<group>"; };
-		20000022 /* ChordPadsStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordPadsStripView.swift; sourceTree = "<group>"; };
-		20000023 /* DrumPadConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrumPadConfig.swift; sourceTree = "<group>"; };
-		20000024 /* DrumPadGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrumPadGridView.swift; sourceTree = "<group>"; };
-		20000025 /* MIDICommandType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDICommandType.swift; sourceTree = "<group>"; };
-		20000026 /* DrumPadCCConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrumPadCCConfig.swift; sourceTree = "<group>"; };
-		20000027 /* KKBBLayoutBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KKBBLayoutBundle.swift; sourceTree = "<group>"; };
-		20000028 /* LayoutDocumentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutDocumentManager.swift; sourceTree = "<group>"; };
-		20000029 /* ComputerKeyboardType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerKeyboardType.swift; sourceTree = "<group>"; };
-		20000030 /* ComputerKeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerKeyboardView.swift; sourceTree = "<group>"; };
-		20000031 /* ComputerKeyboardLayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerKeyboardLayer.swift; sourceTree = "<group>"; };
-		20000032 /* PadColorAccent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadColorAccent.swift; sourceTree = "<group>"; };
-		20000033 /* MIDILogEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDILogEntry.swift; sourceTree = "<group>"; };
-		20000034 /* MIDIMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIMonitorService.swift; sourceTree = "<group>"; };
-		20000035 /* MIDIEventMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIEventMonitorView.swift; sourceTree = "<group>"; };
-		20000036 /* AppWindowState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWindowState.swift; sourceTree = "<group>"; };
-		20000037 /* MicroHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicroHUDView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		F5C85FD230CDD27F00EEA873 /* KKBB */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = KKBB; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		30000001 /* Frameworks */ = {
@@ -102,85 +34,10 @@
 		40000000 = {
 			isa = PBXGroup;
 			children = (
-				40000001 /* KKBB */,
+				F5C85FD230CDD27F00EEA873 /* KKBB */,
 				40000005 /* Frameworks */,
 				40000006 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		40000001 /* KKBB */ = {
-			isa = PBXGroup;
-			children = (
-				20000001 /* KKBBApp.swift */,
-				40000002 /* Models */,
-				40000007 /* Pipeline */,
-				40000003 /* Services */,
-				40000004 /* Views */,
-				20000010 /* Assets.xcassets */,
-			);
-			path = KKBB;
-			sourceTree = "<group>";
-		};
-		40000002 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				20000002 /* KeyboardMode.swift */,
-				20000003 /* PianoKey.swift */,
-				20000004 /* AppState.swift */,
-				20000015 /* KeyBindingProfile.swift */,
-				20000021 /* ChordType.swift */,
-				20000023 /* DrumPadConfig.swift */,
-				20000025 /* MIDICommandType.swift */,
-				20000026 /* DrumPadCCConfig.swift */,
-				20000027 /* KKBBLayoutBundle.swift */,
-				20000029 /* ComputerKeyboardType.swift */,
-				20000031 /* ComputerKeyboardLayer.swift */,
-				20000032 /* PadColorAccent.swift */,
-				20000033 /* MIDILogEntry.swift */,
-				20000036 /* AppWindowState.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		40000007 /* Pipeline */ = {
-			isa = PBXGroup;
-			children = (
-				20000012 /* MIDIEvent.swift */,
-				20000013 /* MIDIProcessor.swift */,
-				20000014 /* MIDIPipeline.swift */,
-			);
-			path = Pipeline;
-			sourceTree = "<group>";
-		};
-		40000003 /* Services */ = {
-			isa = PBXGroup;
-			children = (
-				20000005 /* MIDIManager.swift */,
-				20000006 /* KeyboardMonitor.swift */,
-				20000028 /* LayoutDocumentManager.swift */,
-				20000034 /* MIDIMonitorService.swift */,
-			);
-			path = Services;
-			sourceTree = "<group>";
-		};
-		40000004 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				20000009 /* ContentView.swift */,
-				20000007 /* TopBarView.swift */,
-				20000018 /* OctaveBarView.swift */,
-				20000008 /* PianoRollView.swift */,
-				20000016 /* PitchModWheelsView.swift */,
-				20000017 /* SettingsView.swift */,
-				20000019 /* RotaryKnobView.swift */,
-				20000020 /* KnobsStripView.swift */,
-				20000022 /* ChordPadsStripView.swift */,
-				20000024 /* DrumPadGridView.swift */,
-				20000030 /* ComputerKeyboardView.swift */,
-				20000035 /* MIDIEventMonitorView.swift */,
-				20000037 /* MicroHUDView.swift */,
-			);
-			path = Views;
 			sourceTree = "<group>";
 		};
 		40000005 /* Frameworks */ = {
@@ -214,6 +71,9 @@
 			);
 			dependencies = (
 			);
+			fileSystemSynchronizedGroups = (
+				F5C85FD230CDD27F00EEA873 /* KKBB */,
+			);
 			name = KKBB;
 			productName = KKBB;
 			productReference = 20000000 /* KKBB.app */;
@@ -227,7 +87,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 2630;
 				TargetAttributes = {
 					50000001 = {
 						CreatedOnToolsVersion = 16.0;
@@ -257,7 +117,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				10000010 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -268,41 +127,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				10000001 /* KKBBApp.swift in Sources */,
-				10000002 /* KeyboardMode.swift in Sources */,
-				10000003 /* PianoKey.swift in Sources */,
-				10000004 /* AppState.swift in Sources */,
-				10000012 /* MIDIEvent.swift in Sources */,
-				10000013 /* MIDIProcessor.swift in Sources */,
-				10000014 /* MIDIPipeline.swift in Sources */,
-				10000015 /* KeyBindingProfile.swift in Sources */,
-				10000005 /* MIDIManager.swift in Sources */,
-				10000006 /* KeyboardMonitor.swift in Sources */,
-				10000007 /* TopBarView.swift in Sources */,
-				10000018 /* OctaveBarView.swift in Sources */,
-				10000008 /* PianoRollView.swift in Sources */,
-				10000016 /* PitchModWheelsView.swift in Sources */,
-				10000017 /* SettingsView.swift in Sources */,
-				10000019 /* RotaryKnobView.swift in Sources */,
-				10000020 /* KnobsStripView.swift in Sources */,
-				10000021 /* ChordType.swift in Sources */,
-				10000022 /* ChordPadsStripView.swift in Sources */,
-				10000023 /* DrumPadConfig.swift in Sources */,
-				10000024 /* DrumPadGridView.swift in Sources */,
-				10000025 /* MIDICommandType.swift in Sources */,
-				10000026 /* DrumPadCCConfig.swift in Sources */,
-				10000027 /* KKBBLayoutBundle.swift in Sources */,
-				10000028 /* LayoutDocumentManager.swift in Sources */,
-				10000029 /* ComputerKeyboardType.swift in Sources */,
-				10000030 /* ComputerKeyboardView.swift in Sources */,
-				10000031 /* ComputerKeyboardLayer.swift in Sources */,
-				10000032 /* PadColorAccent.swift in Sources */,
-				10000033 /* MIDILogEntry.swift in Sources */,
-				10000034 /* MIDIMonitorService.swift in Sources */,
-				10000035 /* MIDIEventMonitorView.swift in Sources */,
-				10000036 /* AppWindowState.swift in Sources */,
-				10000037 /* MicroHUDView.swift in Sources */,
-				10000009 /* ContentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -344,6 +168,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -358,7 +183,9 @@
 				);
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNDEFINED_VARIABLES = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
@@ -366,6 +193,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -406,6 +234,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -414,13 +243,16 @@
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNDEFINED_VARIABLES = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 			};
@@ -429,14 +261,16 @@
 		A0000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = arm64;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
+				ASSETCATALOG_COMPILER_APPICON_NAME = LiquidIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = AD7A82P263;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = KKBB;
+				INFOPLIST_KEY_CFBundleDisplayName = "KKBB Chromatic";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 digigun.net. All rights reserved.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -444,8 +278,9 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.digigun.kkbb;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bloomvine.kkbb;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -454,14 +289,16 @@
 		A0000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = arm64;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
+				ASSETCATALOG_COMPILER_APPICON_NAME = LiquidIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = AD7A82P263;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = KKBB;
+				INFOPLIST_KEY_CFBundleDisplayName = "KKBB Chromatic";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 digigun.net. All rights reserved.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -469,8 +306,9 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.digigun.kkbb;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bloomvine.kkbb;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};

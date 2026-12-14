@@ -73,11 +73,16 @@ public final class LayoutDocumentManager {
     public func newLayout(for appState: AppState) {
         let hasPads = !appState.activeProfile.drumPads.isEmpty
         let hasKeys = !appState.activeProfile.computerKeyboardKeys.isEmpty
+        let hasChromaticSettings = appState.chromaticSystem != .c
+            || appState.keyboardRange != .extended
+            || appState.chromaticTranspose != 0 || appState.chromaticPosition != 0
+        let hasPianoViewSetting = appState.pianoViewMode != .piano
+            || appState.pianoRowMode != .one
 
-        if hasPads || hasKeys {
+        if hasPads || hasKeys || hasChromaticSettings || hasPianoViewSetting {
             let alert = NSAlert()
             alert.messageText = "Clear Current Layout?"
-            alert.informativeText = "This will clear all custom pad and computer keyboard key assignments. Any unsaved changes will be lost."
+            alert.informativeText = "This will clear custom pad and computer keyboard assignments and reset piano, keyboard view, and chromatic accordion settings. Any unsaved changes will be lost."
             alert.alertStyle = .warning
             alert.addButton(withTitle: "Clear")
             alert.addButton(withTitle: "Cancel")

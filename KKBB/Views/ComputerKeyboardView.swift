@@ -27,8 +27,6 @@ struct ComputerKeyboardView: View {
     @State private var showCCSheet: Bool = false
     @State private var showClearConfirm: Bool = false
 
-    private let keyCornerRadius: CGFloat = 4.0
-
     var body: some View {
         VStack(spacing: 4) {
             // Scalable Keyboard Surface
@@ -263,87 +261,28 @@ struct ComputerKeyboardView: View {
         let isConfigured = config?.isAssigned ?? false
         let isActive = keyCode.map { appState.isComputerKeyActive(keyCode: $0) } ?? false
 
-        ZStack {
-            // Key Cap Background
-            RoundedRectangle(cornerRadius: keyCornerRadius)
-                .fill(keyBackground(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent))
-                .overlay(
-                    RoundedRectangle(cornerRadius: keyCornerRadius)
-                        .stroke(
-                            keyBorder(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent),
-                            lineWidth: keyBorderWidth(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive)
-                        )
+        Group {
+            if let keyCode, (123...126).contains(keyCode) {
+                arrowKeyCap(keyCode: keyCode, label: key.label, width: width, height: height,
+                            unitWidth: unitWidth, isMini: false)
+            } else {
+                KeyCapView(
+                    width: width,
+                    height: height,
+                    fill: keyBackground(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent),
+                    border: keyBorder(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent),
+                    borderWidth: keyBorderWidth(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive),
+                    shadowColor: (isActive && !isConfigured && key.isConfigurable) ? Color.accentColor.opacity(0.45) : .black.opacity(isActive ? 0.35 : 0.15),
+                    shadowRadius: (isActive && !isConfigured && key.isConfigurable) ? 2 : 1,
+                    keyLabel: key.label,
+                    keyColor: keyTextColor(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive),
+                    keyLabelWeight: isActive ? .semibold : .regular,
+                    assignment: keyAssignment(config, isActive: isActive),
+                    secondaryLabel: key.secondaryLabel,
+                    secondaryColor: Color.secondary.opacity(key.isConfigurable ? 0.8 : 0.4)
                 )
-                .shadow(
-                    color: (isActive && !isConfigured && key.isConfigurable) ? Color.accentColor.opacity(0.45) : .black.opacity(isActive ? 0.35 : 0.15),
-                    radius: (isActive && !isConfigured && key.isConfigurable) ? 2 : 1,
-                    x: 0,
-                    y: 1
-                )
-
-            // Content
-            VStack(spacing: 1) {
-                if let sec = key.secondaryLabel {
-                    Text(sec)
-                        .font(.system(size: Swift.max(6.0, Swift.min(10.0, unitWidth * 0.22)), weight: .regular))
-                        .foregroundStyle(Color.secondary.opacity(key.isConfigurable ? 0.8 : 0.4))
-                }
-
-                Text(key.label)
-                    .font(.system(size: Swift.max(7.0, Swift.min(13.0, unitWidth * 0.30)), weight: key.isConfigurable ? .semibold : .regular, design: .rounded))
-                    .foregroundStyle(keyTextColor(isConfigurable: key.isConfigurable, isConfigured: isConfigured, isActive: isActive))
-                    .lineLimit(1)
-
-                // Assignment Badges
-                if let cfg = config, cfg.isAssigned {
-                    if let cmd = cfg.midiCommand {
-                        HStack(spacing: 1.5) {
-                            Text(cmd.padBadge)
-                                .font(.system(size: Swift.max(5.5, Swift.min(9.0, unitWidth * 0.20)), weight: .bold))
-                                .foregroundStyle(isActive ? .white : Color.accentColor)
-                            if let ch = cfg.channelOverride {
-                                Text("C\(ch)")
-                                    .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.17)), weight: .black, design: .monospaced))
-                                    .foregroundStyle(isActive ? .white : Color.purple)
-                            }
-                        }
-                        .lineLimit(1)
-                    } else if let cc = cfg.ccConfig {
-                        HStack(spacing: 1.5) {
-                            Text(cc.displayBadge)
-                                .font(.system(size: Swift.max(5.5, Swift.min(9.0, unitWidth * 0.20)), weight: .bold))
-                                .foregroundStyle(isActive ? .white : Color.orange)
-                            if let ch = cfg.channelOverride {
-                                Text("C\(ch)")
-                                    .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.17)), weight: .black, design: .monospaced))
-                                    .foregroundStyle(isActive ? .white : Color.purple)
-                            }
-                        }
-                        .lineLimit(1)
-                    } else if let note = cfg.fullNoteLabel {
-                        HStack(spacing: 1.5) {
-                            Text(note)
-                                .font(.system(size: Swift.max(6.0, Swift.min(9.5, unitWidth * 0.22)), weight: .bold, design: .monospaced))
-                                .foregroundStyle(isActive ? .white : Color.cyan)
-                            if let chord = cfg.chordType {
-                                Text(chord.shortName)
-                                    .font(.system(size: Swift.max(5.0, Swift.min(8.0, unitWidth * 0.18)), weight: .medium))
-                                    .foregroundStyle(isActive ? .white.opacity(0.9) : .secondary)
-                            }
-                            if let ch = cfg.channelOverride {
-                                Text("C\(ch)")
-                                    .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.17)), weight: .black, design: .monospaced))
-                                    .foregroundStyle(isActive ? .white : Color.purple)
-                            }
-                        }
-                        .lineLimit(1)
-                    }
-                }
             }
-            .padding(.horizontal, 2)
-            .padding(.vertical, 1)
         }
-        .frame(width: width, height: height)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -407,55 +346,8 @@ struct ComputerKeyboardView: View {
         height: CGFloat,
         unitWidth: CGFloat
     ) -> some View {
-        let config = appState.computerKeyConfig(keyCode: keyCode)
-        let isConfigured = config?.isAssigned ?? false
-        let isActive = appState.isComputerKeyActive(keyCode: keyCode)
-
-        ZStack {
-            RoundedRectangle(cornerRadius: keyCornerRadius)
-                .fill(keyBackground(isConfigurable: true, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent))
-                .overlay(
-                    RoundedRectangle(cornerRadius: keyCornerRadius)
-                        .stroke(
-                            keyBorder(isConfigurable: true, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent),
-                            lineWidth: keyBorderWidth(isConfigurable: true, isConfigured: isConfigured, isActive: isActive)
-                        )
-                )
-                .shadow(
-                    color: (isActive && !isConfigured) ? Color.accentColor.opacity(0.45) : .black.opacity(isActive ? 0.35 : 0.15),
-                    radius: (isActive && !isConfigured) ? 2 : 1,
-                    x: 0,
-                    y: 1
-                )
-
-            HStack(spacing: 2) {
-                Text(label)
-                    .font(.system(size: Swift.max(6.5, Swift.min(10.0, unitWidth * 0.24)), weight: .semibold))
-                    .foregroundStyle(keyTextColor(isConfigurable: true, isConfigured: isConfigured, isActive: isActive))
-
-                if let cfg = config, cfg.isAssigned {
-                    if let note = cfg.fullNoteLabel {
-                        Text(note)
-                            .font(.system(size: Swift.max(5.5, Swift.min(8.0, unitWidth * 0.18)), weight: .bold, design: .monospaced))
-                            .foregroundStyle(isActive ? .white : Color.cyan)
-                    } else if let cmd = cfg.midiCommand {
-                        Text(cmd.padBadge)
-                            .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.16)), weight: .bold))
-                            .foregroundStyle(isActive ? .white : Color.accentColor)
-                    } else if let cc = cfg.ccConfig {
-                        Text(cc.displayBadge)
-                            .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.16)), weight: .bold))
-                            .foregroundStyle(isActive ? .white : Color.orange)
-                    }
-                    if let ch = cfg.channelOverride {
-                        Text("C\(ch)")
-                            .font(.system(size: Swift.max(4.5, Swift.min(7.0, unitWidth * 0.15)), weight: .black, design: .monospaced))
-                            .foregroundStyle(isActive ? .white : Color.purple)
-                    }
-                }
-            }
-        }
-        .frame(width: width, height: height)
+        arrowKeyCap(keyCode: keyCode, label: label, width: width, height: height,
+                    unitWidth: unitWidth, isMini: true)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -473,6 +365,132 @@ struct ComputerKeyboardView: View {
         .contextMenu {
             keyContextMenu(keyCode: keyCode, label: label)
         }
+    }
+
+    @ViewBuilder
+    private func arrowKeyCap(
+        keyCode: UInt16,
+        label: String,
+        width: CGFloat,
+        height: CGFloat,
+        unitWidth: CGFloat,
+        isMini: Bool
+    ) -> some View {
+        let config = appState.computerKeyConfig(keyCode: keyCode)
+        let isConfigured = config?.isAssigned ?? false
+        let isActive = appState.isComputerKeyActive(keyCode: keyCode)
+
+        KeyCapSurface(
+            width: width,
+            height: height,
+            fill: keyBackground(isConfigurable: true, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent),
+            border: keyBorder(isConfigurable: true, isConfigured: isConfigured, isActive: isActive, accent: config?.colorAccent),
+            borderWidth: keyBorderWidth(isConfigurable: true, isConfigured: isConfigured, isActive: isActive),
+            shadowColor: (isActive && !isConfigured) ? Color.accentColor.opacity(0.45) : .black.opacity(isActive ? 0.35 : 0.15),
+            shadowRadius: (isActive && !isConfigured) ? 2 : 1
+        ) {
+            if isMini {
+                HStack(spacing: 2) {
+                    Text(label)
+                        .font(.system(size: Swift.max(6.5, Swift.min(10.0, unitWidth * 0.24)), weight: .semibold))
+                        .foregroundStyle(keyTextColor(isConfigurable: true, isConfigured: isConfigured, isActive: isActive))
+
+                    if let cfg = config, cfg.isAssigned {
+                        if let note = cfg.fullNoteLabel {
+                            Text(note)
+                                .font(.system(size: Swift.max(5.5, Swift.min(8.0, unitWidth * 0.18)), weight: .bold, design: .monospaced))
+                                .foregroundStyle(isActive ? .white : Color.cyan)
+                        } else if let cmd = cfg.midiCommand {
+                            Text(cmd.padBadge)
+                                .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.16)), weight: .bold))
+                                .foregroundStyle(isActive ? .white : Color.accentColor)
+                        } else if let cc = cfg.ccConfig {
+                            Text(cc.displayBadge)
+                                .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.16)), weight: .bold))
+                                .foregroundStyle(isActive ? .white : Color.orange)
+                        }
+                        if let ch = cfg.channelOverride {
+                            Text("C\(ch)")
+                                .font(.system(size: Swift.max(4.5, Swift.min(7.0, unitWidth * 0.15)), weight: .black, design: .monospaced))
+                                .foregroundStyle(isActive ? .white : Color.purple)
+                        }
+                    }
+                }
+            } else {
+                VStack(spacing: 1) {
+                    Text(label)
+                        .font(.system(size: Swift.max(7.0, Swift.min(13.0, unitWidth * 0.30)), weight: .semibold, design: .rounded))
+                        .foregroundStyle(keyTextColor(isConfigurable: true, isConfigured: isConfigured, isActive: isActive))
+                        .lineLimit(1)
+
+                    if let cfg = config, cfg.isAssigned {
+                        HStack(spacing: 1.5) {
+                            if let cmd = cfg.midiCommand {
+                                Text(cmd.padBadge)
+                                    .font(.system(size: Swift.max(5.5, Swift.min(9.0, unitWidth * 0.20)), weight: .bold))
+                                    .foregroundStyle(isActive ? .white : Color.accentColor)
+                            } else if let cc = cfg.ccConfig {
+                                Text(cc.displayBadge)
+                                    .font(.system(size: Swift.max(5.5, Swift.min(9.0, unitWidth * 0.20)), weight: .bold))
+                                    .foregroundStyle(isActive ? .white : Color.orange)
+                            } else if let note = cfg.fullNoteLabel {
+                                Text(note)
+                                    .font(.system(size: Swift.max(6.0, Swift.min(9.5, unitWidth * 0.22)), weight: .bold, design: .monospaced))
+                                    .foregroundStyle(isActive ? .white : Color.cyan)
+                                if let chord = cfg.chordType {
+                                    Text(chord.shortName)
+                                        .font(.system(size: Swift.max(5.0, Swift.min(8.0, unitWidth * 0.18)), weight: .medium))
+                                        .foregroundStyle(isActive ? .white.opacity(0.9) : .secondary)
+                                }
+                            }
+                            if let ch = cfg.channelOverride {
+                                Text("C\(ch)")
+                                    .font(.system(size: Swift.max(5.0, Swift.min(7.5, unitWidth * 0.17)), weight: .black, design: .monospaced))
+                                    .foregroundStyle(isActive ? .white : Color.purple)
+                            }
+                        }
+                        .lineLimit(1)
+                    }
+                }
+                .padding(.horizontal, 2)
+                .padding(.vertical, 1)
+            }
+        }
+    }
+
+    private func keyAssignment(_ config: DrumPadConfig?, isActive: Bool) -> KeyCapAssignment? {
+        guard let config, config.isAssigned else { return nil }
+
+        let label: String
+        let color: Color
+        var chord: String? = nil
+        if let command = config.midiCommand {
+            label = command.padBadge
+            color = isActive ? .white : .accentColor
+        } else if let cc = config.ccConfig {
+            label = cc.displayBadge
+            color = isActive ? .white : .orange
+        } else if let note = config.fullNoteLabel {
+            label = note
+            color = isActive ? .white : .cyan
+            chord = config.chordType?.shortName
+        } else {
+            return nil
+        }
+
+        var detail: Text? = nil
+        if let chord {
+            detail = Text(chord).foregroundColor(isActive ? .white.opacity(0.9) : .secondary)
+        }
+        if let channel = config.channelOverride {
+            let channelText = Text("C\(channel)").foregroundColor(isActive ? .white : .purple)
+            detail = detail.map { $0 + Text(" ") + channelText } ?? channelText
+        }
+        return KeyCapAssignment(
+            label: label,
+            color: color,
+            detail: detail
+        )
     }
 
     private func keyBackground(isConfigurable: Bool, isConfigured: Bool, isActive: Bool, accent: PadColorAccent? = nil) -> Color {
@@ -611,7 +629,7 @@ struct ComputerKeyboardView: View {
         var cfg = current ?? DrumPadConfig(bank: 0, padIndex: Int(keyCode), keyCode: keyCode, keyTrigger: label)
         cfg.keyCode = keyCode
         cfg.keyTrigger = label
-        cfg.colorAccent = (accent == .none) ? nil : accent
+        cfg.colorAccent = (accent == PadColorAccent.none) ? nil : accent
         appState.updateComputerKeyConfig(cfg, layer: layer)
     }
 
