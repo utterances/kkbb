@@ -220,7 +220,7 @@ struct TopBarView: View {
                         Text("Transpose").fixedSize()
                         Button("−") {
                             appState.chromaticTranspose -= 1
-                        }.frame(width: 22)
+                        }.frame(minWidth: 24, alignment: .center)
                         .disabled(appState.chromaticTranspose <= ChromaticKeyboard.transposeRange.lowerBound)
                         .fixedSize()
                         Text("\(appState.chromaticTranspose)")
@@ -228,7 +228,7 @@ struct TopBarView: View {
                             .frame(minWidth: 18)
                         Button("+") {
                             appState.chromaticTranspose += 1
-                        }.frame(width: 22)
+                        }.frame(minWidth: 24, alignment: .center)
                         .disabled(appState.chromaticTranspose >= ChromaticKeyboard.transposeRange.upperBound)
                         .fixedSize()
                     }
@@ -238,7 +238,7 @@ struct TopBarView: View {
                         Text("C position").fixedSize()
                         Button("‹") {
                             appState.chromaticPosition -= 1
-                        }.frame(width: 22)
+                        }.frame(width: 22, alignment: .center)
                         .disabled(appState.chromaticPosition <= ChromaticKeyboard.positionRange.lowerBound)
                         .fixedSize()
                         Text("\(appState.chromaticPosition)")
@@ -246,7 +246,7 @@ struct TopBarView: View {
                             .frame(minWidth: 16)
                         Button("›") {
                             appState.chromaticPosition += 1
-                        }.frame(width: 22)
+                        }.frame(width: 22, alignment: .center)
                         .fixedSize()
                         .disabled(appState.chromaticPosition >= ChromaticKeyboard.positionRange.upperBound)
                     }
