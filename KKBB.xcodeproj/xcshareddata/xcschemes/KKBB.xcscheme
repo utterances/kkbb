@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "50000001"
-               BuildableName = "KKBB.app"
-               BlueprintName = "KKBB"
+               BuildableName = "KKBB Chromatic.app"
+               BlueprintName = "KKBB Chromatic"
                ReferencedContainer = "container:KKBB.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -45,8 +45,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "50000001"
-            BuildableName = "KKBB.app"
-            BlueprintName = "KKBB"
+            BuildableName = "KKBB Chromatic.app"
+            BlueprintName = "KKBB Chromatic"
             ReferencedContainer = "container:KKBB.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -62,8 +62,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "50000001"
-            BuildableName = "KKBB.app"
-            BlueprintName = "KKBB"
+            BuildableName = "KKBB Chromatic.app"
+            BlueprintName = "KKBB Chromatic"
             ReferencedContainer = "container:KKBB.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

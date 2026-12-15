@@ -11,7 +11,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		20000000 /* KKBB.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KKBB.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		20000000 /* KKBB Chromatic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "KKBB Chromatic.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		20000011 /* CoreMIDI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMIDI.framework; path = System/Library/Frameworks/CoreMIDI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -51,7 +51,7 @@
 		40000006 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				20000000 /* KKBB.app */,
+				20000000 /* KKBB Chromatic.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -59,9 +59,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		50000001 /* KKBB */ = {
+		50000001 /* KKBB Chromatic */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 60000002 /* Build configuration list for PBXNativeTarget "KKBB" */;
+			buildConfigurationList = 60000002 /* Build configuration list for PBXNativeTarget "KKBB Chromatic" */;
 			buildPhases = (
 				70000001 /* Sources */,
 				30000001 /* Frameworks */,
@@ -74,9 +74,9 @@
 			fileSystemSynchronizedGroups = (
 				F5C85FD230CDD27F00EEA873 /* KKBB */,
 			);
-			name = KKBB;
+			name = "KKBB Chromatic";
 			productName = KKBB;
-			productReference = 20000000 /* KKBB.app */;
+			productReference = 20000000 /* KKBB Chromatic.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -107,7 +107,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				50000001 /* KKBB */,
+				50000001 /* KKBB Chromatic */,
 			);
 		};
 /* End PBXProject section */
@@ -268,7 +268,19 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = AD7A82P263;
+				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "KKBB Chromatic";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
@@ -296,7 +308,19 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = AD7A82P263;
+				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "KKBB Chromatic";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
@@ -326,7 +350,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		60000002 /* Build configuration list for PBXNativeTarget "KKBB" */ = {
+		60000002 /* Build configuration list for PBXNativeTarget "KKBB Chromatic" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A0000003 /* Debug */,

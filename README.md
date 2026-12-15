@@ -50,10 +50,10 @@ KKBB Chromatic turns your Mac keyboard into a powerful, highly customizable virt
 
 ## Play
 
-1. Open KKBB and choose a performance mode.
-2. Keep KKBB focused while using the computer keyboard. The full, compact, and micro views provide different ways to keep it on screen.
-3. Select **KKBB Virtual Output** as a MIDI input in your DAW or instrument. You can also select a connected hardware or software MIDI destination directly in KKBB.
-4. Use **Panic** or `⌘.` whenever you need to stop all active notes.
+- Open KKBB.
+- Select **KKBB Virtual Output** as a MIDI input in your DAW or instrument. You can also select a connected hardware or software MIDI destination directly in KKBB.
+- Turn on "System MIDI Sound" to play OS MIDI sound without a DAW or instrument.
+- Use **Panic** or `⌘.` to stop all active notes.
 
 KKBB creates its virtual MIDI output automatically; no IAC driver setup is required.
 
@@ -61,13 +61,12 @@ KKBB creates its virtual MIDI output automatically; no IAC driver setup is requi
 
 ### Chromatic Accordion
 
-- Play four-row chromatic button layout on your keyboard. In extended mode this is equivalent to a 36-note, 3 octave instrument, the most efficient way to make use of standard Mac laptop keyboard.
-- Switch between C and B systems.
+- Four-row chromatic button layout on your keyboard (C or B system). In extended mode this is equivalent to a 36-note, 3 octave instrument, the most efficient way to make use of standard Mac laptop keyboard.
 - Shift the C position left or right by up to five keys.
 
 ### Piano
 
-- Classic piano layout, choose a one-row layout or a two-row layout spanning up to more than two octaves.
+- Classic piano layout, choose a one or a two-row layout spanning up to more than two octaves.
 - Display piano keys or computer keyboard.
 - Vertical mouse position on a piano key controls velocity from 1 to 127.
 - Drag across keys for glissandos.
