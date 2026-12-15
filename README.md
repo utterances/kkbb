@@ -4,7 +4,7 @@ KKBB Chromatic turns your Mac keyboard into a powerful, highly customizable virt
 
 > This project is a fork of [kkbb](https://github.com/Igazine/kkbb)
 
-> **Download**: Binaries for Apple Silicon Macs (macOS 14 or later) are available on [GitHub Releases](https://github.com/utterances/kkbb/releases). Alternatively, you can build from source following the [instructions below](#building-from-source).
+> **Download**: Binary for Apple Silicon or Intel Macs (macOS 14 or later) are available on [GitHub Releases](https://github.com/utterances/kkbb/releases). Alternatively, you can build from source following the [instructions below](#building-from-source).
 
 ## Screenshots
 
@@ -38,7 +38,7 @@ KKBB Chromatic turns your Mac keyboard into a powerful, highly customizable virt
 - **Portable layouts:** Save complete pad, keyboard, and modifier-layer setups as `.kkbb` or `.json`.
 - **Hardware MIDI Routing**: Direct output selection for external hardware synths, USB-MIDI interfaces, and software endpoints.
 - **Polyphonic with OS Repeat Suppression**: Play chords fluidly while suppressing macOS key auto-repeat to avoid duplicate Note-On triggers.
-- **Native and lightweight:** Built with Swift and SwiftUI for Apple Silicon Macs.
+- **Native and lightweight:** Built with Swift and SwiftUI.
 
 <!--## Install-->
 <!---->
