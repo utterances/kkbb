@@ -193,6 +193,8 @@ KKBB separates musical input from MIDI transmission through an intermediate even
 
 The pipeline sends to the `KKBB Virtual Output` CoreMIDI source, connected hardware or software destinations, and optionally the macOS MIDI synthesizer. Keeping event processing centralized also gives mode changes, focus loss, and Panic a consistent note-cleanup path.
 
-## License
+## Privacy
+This software does not collect any user data.
 
-KKBB is open-source software licensed under the [MIT License](LICENSE).
+## License
+KKBB Chromatic is open-source software licensed under the [MIT License](LICENSE).
